@@ -30,8 +30,6 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
-  // 祝日API（外部）はキャッシュせず、常にネットワークから取得する
-  if (e.request.url.indexOf('holidays-jp.github.io') !== -1) return;
   // index.htmlはネットワークファースト（常に最新を取得）
   if (e.request.url.endsWith('index.html') || e.request.url.endsWith('/')) {
     e.respondWith(
