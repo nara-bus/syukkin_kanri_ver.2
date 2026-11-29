@@ -2330,7 +2330,8 @@ function renderCalendarTab() {
       .cal-day-card-btnrow .cal-day-card-close { margin-top:0; width:auto; padding:12px 18px; }
       .cal-day-card-btnrow .btn-close { grid-column:2; justify-self:center; padding:9px 18px; background:linear-gradient(170deg, #f6f6f6 0%, #dedede 100%); border:1px solid #c4c4c4; border-bottom:3px solid #a8a8a8; box-shadow:0 2px 0 #a8a8a8, 0 3px 6px rgba(0,0,0,0.10), inset 0 1px 0 rgba(255,255,255,0.8); transition:all 0.1s ease; }
       .cal-day-card-btnrow .btn-close:active { border-bottom-width:1px; transform:translateY(2px); box-shadow:inset 0 2px 4px rgba(0,0,0,0.12), 0 1px 0 #a8a8a8; }
-      .cal-day-card-btnrow .btn-memo { grid-column:3; justify-self:end; padding:9px 18px; background:linear-gradient(170deg, #ffe2cc 0%, #ffcfaa 100%); color:#000; border:1px solid #efb085; border-bottom:3px solid #dc9558; box-shadow:0 2px 0 #dc9558, 0 3px 6px rgba(230,81,0,0.12), inset 0 1px 0 rgba(255,255,255,0.8); transition:all 0.1s ease; }
+      .cal-day-card-btnrow .btn-memo { grid-column:3; justify-self:end; padding:9px 18px; opacity:0.55; background:linear-gradient(170deg, #ffe2cc 0%, #ffcfaa 100%); color:#000; border:1px solid #efb085; border-bottom:3px solid #dc9558; box-shadow:0 2px 0 #dc9558, 0 3px 6px rgba(230,81,0,0.12), inset 0 1px 0 rgba(255,255,255,0.8); transition:all 0.1s ease; }
+      .cal-day-card-btnrow .btn-memo.has-memo { opacity:1; }
       .cal-day-card-btnrow .btn-memo:active { border-bottom-width:1px; transform:translateY(2px); box-shadow:inset 0 2px 4px rgba(0,0,0,0.12), 0 1px 0 #dc9558; }
       #memo-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:160; display:flex; align-items:center; justify-content:center; padding:14px; }
       #memo-overlay.hidden { display:none; }
@@ -2808,7 +2809,7 @@ function openCalDayCard(dateKey, keepOrigin) {
     ${buildShiftCard(sched.shifts, sched.kyukyu, sched.yobi, sched.rinji, sched.special, getSchedule(addDays(date, -1)), getSchedule(addDays(date, 1)), sched.rinjiLabel, sched.kyukyuLabel)}
     <div class="cal-day-card-btnrow">
       <button class="cal-day-card-close btn-close" onclick="closeCalDayCard()">閉じる</button>
-      <button class="cal-day-card-close btn-memo" onclick="openMemo('${dateKey}')">メモ</button>
+      <button class="cal-day-card-close btn-memo${_memoCount(dateKey) ? ' has-memo' : ''}" onclick="openMemo('${dateKey}')">メモ</button>
     </div>
   `;
   document.getElementById('cal-day-card-overlay').classList.remove('hidden');
@@ -2944,7 +2945,12 @@ function memoSubmit() {
   }
   saveMemos();
   _memoRender();
+  _memoSyncCardBtn();
   renderCalendarTab();
+}
+function _memoSyncCardBtn() {
+  const b = document.querySelector('#cal-day-card-box .btn-memo');
+  if (b) b.classList.toggle('has-memo', _memoCount(_memoDateKey) > 0);
 }
 function memoEdit(index) {
   const list = MEMOS[_memoDateKey];
@@ -2968,6 +2974,7 @@ function memoDelete(index) {
   _memoEditIndex = null;
   saveMemos();
   _memoRender();
+  _memoSyncCardBtn();
   renderCalendarTab();
 }
 function closeMemo() {
@@ -5634,7 +5641,7 @@ function installPWA() {
 <script>
 // ── PWA: Service Worker 登録 ──
 // ※バージョン日付は古い値を引き継がず、必ず編集する「当日」の日付に変更すること。日付が変わったら連番(NNN)は001にリセット。同日内の複数回編集は連番のみ加算。
-const APP_VERSION = '20261129-001';
+const APP_VERSION = '20261129-002';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js')
     .then(reg => {
