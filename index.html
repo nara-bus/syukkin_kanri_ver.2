@@ -1401,7 +1401,6 @@
     color: #555;
   }
   #print-calendar-area .cal-cell-tag { font-size: 10.5pt !important; margin-top: 1mm !important; }
-  #print-calendar-area .cal-cell-ng-icon { font-size: 9pt !important; }
   #print-calendar-area .cal-cell,
   #print-calendar-area .cal-cell * {
     -webkit-print-color-adjust: exact;
@@ -2425,9 +2424,6 @@ function _printBuildDayCellHTML(date, isAdjacent) {
       const specialCls = sched.special === '年休' ? 'cal-tag-nenkyu' : 'cal-tag-special';
       bodyHtml = `<div class="cal-cell-dia${diaOv}">B${sched.dia}</div><div class="cal-cell-tag ${specialCls}">${sched.special}</div>`;
     } else if (sched.kyukyu) {
-      if (KYUKYU_NG_OVERRIDES[dateKey0]) {
-        dateBadge = ` <span class="cal-cell-ng-icon">❌</span>`;
-      }
       bodyHtml = `<div class="cal-cell-dia${diaOv}">B${sched.dia}</div><div class="cal-cell-tag cal-tag-kyukyu">${sched.kyukyuLabel || '公休'}</div>`;
     } else if (sched.yobi) {
       bodyHtml = `<div class="cal-cell-dia${diaOv}">B${sched.dia}</div><div class="cal-cell-tag cal-tag-yobi">予備</div>`;
@@ -2945,12 +2941,7 @@ function memoSubmit() {
   }
   saveMemos();
   _memoRender();
-  _memoSyncCardBtn();
-  renderCalendarTab();
-}
-function _memoSyncCardBtn() {
-  const b = document.querySelector('#cal-day-card-box .btn-memo');
-  if (b) b.classList.toggle('has-memo', _memoCount(_memoDateKey) > 0);
+  _calRefreshAfterEdit();
 }
 function memoEdit(index) {
   const list = MEMOS[_memoDateKey];
@@ -2974,8 +2965,7 @@ function memoDelete(index) {
   _memoEditIndex = null;
   saveMemos();
   _memoRender();
-  _memoSyncCardBtn();
-  renderCalendarTab();
+  _calRefreshAfterEdit();
 }
 function closeMemo() {
   _memoDateKey = null;
@@ -5641,7 +5631,7 @@ function installPWA() {
 <script>
 // ── PWA: Service Worker 登録 ──
 // ※バージョン日付は古い値を引き継がず、必ず編集する「当日」の日付に変更すること。日付が変わったら連番(NNN)は001にリセット。同日内の複数回編集は連番のみ加算。
-const APP_VERSION = '20261129-002';
+const APP_VERSION = '20261129-004';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js')
     .then(reg => {
