@@ -1487,6 +1487,7 @@
 <script src="unkou-hei.js"></script>
 <script src="unkou-doyo.js"></script>
 <script src="unkou-nichi.js"></script>
+<script src="unkou-ws.js"></script>
 <script>
 const ICHIRAN_DATA = [
     { dia:1, type:'', hei:{ okibo:'4:25', shukkin:'5:55', tochaku:'6:25', start:'6:57', taikin:'16:30', rosen:'イオン・都', kitan:'17:00' },
@@ -2824,6 +2825,9 @@ function _unkouWorkText(k) {
   return w.length === 2 ? `拘束時間 ${w[0]}　労働時間 ${w[1]}` : '';
 }
 function _unkouKeys(sched) {
+  // 臨時ダイヤでWSを選んだ日は、WS実ダイヤの系統表（平日のみ）
+  if (sched && sched.rinji && sched.rinjiLabel && sched.rinjiLabel.series === 'WS' && typeof UNKOU_WS_IMG !== 'undefined')
+    return Object.keys(UNKOU_WS_IMG).filter(k => k.startsWith('WS' + sched.rinjiLabel.num + '-'));
   if (!sched || !sched.shifts || sched.kyukyu || sched.yobi || sched.rinji) return [];
   if (typeof UNKOU_IMG === 'undefined') return [];
   const d = sched.dayType === '土曜' ? '土' : sched.dayType === '日祝' ? '日' : '平';
@@ -2846,8 +2850,8 @@ function openUnkou(dateKey) {
     document.body.appendChild(ov);
   }
   document.getElementById('unkou-box').innerHTML = `
-    <div class="unkou-title"${sched.dayType === '土曜' ? ' style="color:#1a5caa"' : sched.dayType === '日祝' ? ' style="color:#cc3333"' : ''}>B${sched.dia} 系統表　${parts[1]}/${parts[2]}（${dow}）${sched.dayType}</div>
-    ${keys.map(k => `<div class="unkou-cap">${k.split('|')[0]}　${UNKOU_TIME[k] || ''}<br><span class="unkou-sub">${_unkouWorkText(k)}</span></div><div class="unkou-wrap" data-start="${(UNKOU_TIME[k] || '4:00').split('〜')[0]}"><img src="${UNKOU_IMG[k]}" alt="系統表 ${k}"></div>`).join('')}
+    <div class="unkou-title"${sched.dayType === '土曜' ? ' style="color:#1a5caa"' : sched.dayType === '日祝' ? ' style="color:#cc3333"' : ''}>${sched.rinji ? 'WS' + sched.rinjiLabel.num : 'B' + sched.dia} 系統表　${parts[1]}/${parts[2]}（${dow}）${sched.dayType}</div>
+    ${keys.map(k => `<div class="unkou-cap">${k.split('|')[0]}　${UNKOU_TIME[k] || ''}<br><span class="unkou-sub">${_unkouWorkText(k)}</span></div><div class="unkou-wrap"${k.startsWith('WS') ? ' data-ws="1"' : ''} data-start="${(UNKOU_TIME[k] || '4:00').split('〜')[0]}"><img src="${UNKOU_IMG[k]}" alt="系統表 ${k}"></div>`).join('')}
     <div class="unkou-hint">横にスクロールして見てな</div>
     <button class="cal-day-card-close" onclick="closeUnkou()">閉じる</button>`;
   ov.classList.remove('hidden');
@@ -2855,7 +2859,8 @@ function openUnkou(dateKey) {
     const img = w.firstElementChild;
     const go = () => {
       const [h, m] = w.dataset.start.split(':').map(Number);
-      w.scrollLeft = Math.max(0, (UNKOU_META.p4 + ((h + m / 60) - 4) * UNKOU_META.pph) * (img.width / UNKOU_META.W) - 40);
+      const M = w.dataset.ws ? UNKOU_WS_META : UNKOU_META;
+      w.scrollLeft = Math.max(0, (M.p4 + ((h + m / 60) - 4) * M.pph) * (img.width / M.W) - 40);
     };
     if (img.complete) go(); else img.onload = go;
   });
@@ -5631,7 +5636,7 @@ function installPWA() {
 <script>
 // ── PWA: Service Worker 登録 ──
 // ※バージョン日付は古い値を引き継がず、必ず編集する「当日」の日付に変更すること。日付が変わったら連番(NNN)は001にリセット。同日内の複数回編集は連番のみ加算。
-const APP_VERSION = '20261129-004';
+const APP_VERSION = '20261130-001';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js')
     .then(reg => {
