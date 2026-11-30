@@ -1488,6 +1488,7 @@
 <script src="unkou-doyo.js"></script>
 <script src="unkou-nichi.js"></script>
 <script src="unkou-ws.js"></script>
+<script src="jikoku-acs.js"></script>
 <script>
 const ICHIRAN_DATA = [
     { dia:1, type:'', hei:{ okibo:'4:25', shukkin:'5:55', tochaku:'6:25', start:'6:57', taikin:'16:30', rosen:'イオン・都', kitan:'17:00' },
@@ -1847,6 +1848,16 @@ function _getScheduleRaw(date) {
     if (rinjiLabel && rinjiLabel.series === 'WS' && rinjiType !== '中間' && typeof UNKOU_WS_TIME !== 'undefined') {
       const wt = UNKOU_WS_TIME['WS' + rinjiLabel.num + '-1|平'];
       if (wt) { const wp = wt.split('〜'); sh1.shukkinTime = wp[0]; sh1.taikinTime = wp[1]; }
+    }
+    // A・C・高速ダイヤは出勤・退勤時刻データを曜日別にカードへ反映（枝番は-1の時刻）
+    if (rinjiLabel && typeof JIKOKU_ACS !== 'undefined') {
+      const jp = (JIKOKU_ACS[rinjiLabel.series] || {})[rinjiLabel.num];
+      const pr = jp && jp[dayType === '土曜' ? '土' : dayType === '日祝' ? '日' : '平'];
+      if (pr) {
+        sh1.shukkinTime = pr[0][0];
+        if (rinjiType === '中間') { sh1.taikinTime = pr[0][1]; if (pr[1]) { sh2.shukkinTime = pr[1][0]; sh2.taikinTime = pr[1][1]; } }
+        else sh1.taikinTime = pr[pr.length - 1][1];
+      }
     }
     const shifts = (rinjiType === '中間') ? [sh1, sh2] : [sh1];
     return { dia, dayType, shifts, rinji: true, rinjiType: rinjiType || '全日', rinjiLabel };
@@ -5641,7 +5652,7 @@ function installPWA() {
 <script>
 // ── PWA: Service Worker 登録 ──
 // ※バージョン日付は古い値を引き継がず、必ず編集する「当日」の日付に変更すること。日付が変わったら連番(NNN)は001にリセット。同日内の複数回編集は連番のみ加算。
-const APP_VERSION = '20261130-002';
+const APP_VERSION = '20261130-003';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js')
     .then(reg => {
