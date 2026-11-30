@@ -1843,6 +1843,11 @@ function _getScheduleRaw(date) {
   if (dia === 99) {
     const sh1 = { shukkinTime: '0:00', taikinTime: '0:00', rosen: '', _dateKey: key };
     const sh2 = { shukkinTime: '0:00', taikinTime: '0:00', rosen: '', _dateKey: key };
+    // WS実ダイヤは系統表データの出勤・退勤時刻をカードに反映（全日のみ）
+    if (rinjiLabel && rinjiLabel.series === 'WS' && rinjiType !== '中間' && typeof UNKOU_WS_TIME !== 'undefined') {
+      const wt = UNKOU_WS_TIME['WS' + rinjiLabel.num + '-1|平'];
+      if (wt) { const wp = wt.split('〜'); sh1.shukkinTime = wp[0]; sh1.taikinTime = wp[1]; }
+    }
     const shifts = (rinjiType === '中間') ? [sh1, sh2] : [sh1];
     return { dia, dayType, shifts, rinji: true, rinjiType: rinjiType || '全日', rinjiLabel };
   }
@@ -5636,7 +5641,7 @@ function installPWA() {
 <script>
 // ── PWA: Service Worker 登録 ──
 // ※バージョン日付は古い値を引き継がず、必ず編集する「当日」の日付に変更すること。日付が変わったら連番(NNN)は001にリセット。同日内の複数回編集は連番のみ加算。
-const APP_VERSION = '20261130-001';
+const APP_VERSION = '20261130-002';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js')
     .then(reg => {
