@@ -4584,7 +4584,7 @@ function diaNumpadOk() {
       if (val === 99) {
         closeDiaNumpad();
         _rinjiDateKey = diaNumpadDateKey;
-        document.getElementById('rinji-type-overlay').classList.remove('hidden');
+        openRinjiSeriesOverlay();
         return;
       }
       if (SPECIAL_DAY_OVERRIDES[diaNumpadDateKey] !== undefined) {
@@ -4907,7 +4907,7 @@ function skOk() {
 
 // ===== 臨時ダイヤ種別選択 =====
 let _rinjiDateKey = '';
-function selectRinjiType(type) {
+function _rinjiCommit(type) {
   // type: '全日' or '中間'
   DIA_OVERRIDES[_rinjiDateKey] = { dia: 99, type: type };
   saveDiaOverrides();
@@ -4917,9 +4917,12 @@ function selectRinjiType(type) {
   }
   // ダイヤ番号（99・臨時）に変わるので、古いダイヤに紐づく出勤・退勤の臨時変更は解除する
   _clearShukkinTaikinOverridesForDate(_rinjiDateKey);
+}
+// 「臨時」を選んだ場合：全日/中間だけ選んで終わり（時間は手入力）
+function selectRinjiType(type) {
+  _rinjiCommit(type);
   document.getElementById('rinji-type-overlay').classList.add('hidden');
-  // 続けてダイヤ種別（A/C/D/高速/WS）選択へ
-  openRinjiSeriesOverlay();
+  _calRefreshAfterEdit();
 }
 
 // ===== 臨時ダイヤ：ダイヤ種別（A/C/D/高速/WS）選択 =====
@@ -4929,13 +4932,18 @@ function openRinjiSeriesOverlay() {
   document.getElementById('rinji-series-overlay').classList.remove('hidden');
 }
 function selectRinjiSeries(series) {
+  // A/C/D/高速/WS：全日か中間かは番号のデータで決まる（Dに中間はない）
+  _rinjiCommit('全日');
   _rinjiSeries = series;
   document.getElementById('rinji-series-overlay').classList.add('hidden');
   openRinjiNumNumpad();
 }
-function skipRinjiSeries() {
+function selectRinjiRinji() {
   document.getElementById('rinji-series-overlay').classList.add('hidden');
-  _calRefreshAfterEdit();
+  document.getElementById('rinji-type-overlay').classList.remove('hidden');
+}
+function cancelRinjiSeries() {
+  document.getElementById('rinji-series-overlay').classList.add('hidden');
 }
 
 // ===== 臨時ダイヤ：番号入力テンキー（1〜89） =====
@@ -5302,16 +5310,17 @@ setInterval(updateClock, 30000);
   <div class="master-confirm-box">
     <div class="master-confirm-icon">🚌</div>
     <div class="master-confirm-title">ダイヤを選択</div>
-    <div class="master-confirm-sub">未入力なら「臨時ダイヤ」表示のままになります</div>
+    <div class="master-confirm-sub">決まったダイヤでない時は「臨時」を選んでください</div>
     <div class="rinji-series-grid">
       <button class="rinji-series-btn" onclick="selectRinjiSeries('A')">A</button>
       <button class="rinji-series-btn" onclick="selectRinjiSeries('C')">C</button>
       <button class="rinji-series-btn" onclick="selectRinjiSeries('D')">D</button>
       <button class="rinji-series-btn" onclick="selectRinjiSeries('高速')">高速</button>
       <button class="rinji-series-btn" onclick="selectRinjiSeries('WS')">WS</button>
+      <button class="rinji-series-btn" style="background:linear-gradient(170deg,#e0645a,#b8433a);border-color:#9a342d;border-bottom-color:#7a2822;color:#fff" onclick="selectRinjiRinji()">臨時</button>
     </div>
     <div style="margin-top:10px">
-      <button class="master-confirm-cancel" style="width:100%;font-size:12px" onclick="skipRinjiSeries()">スキップ（未入力のまま）</button>
+      <button class="master-confirm-cancel" style="width:100%;font-size:12px" onclick="cancelRinjiSeries()">キャンセル</button>
     </div>
   </div>
 </div>
@@ -5652,7 +5661,7 @@ function installPWA() {
 <script>
 // ── PWA: Service Worker 登録 ──
 // ※バージョン日付は古い値を引き継がず、必ず編集する「当日」の日付に変更すること。日付が変わったら連番(NNN)は001にリセット。同日内の複数回編集は連番のみ加算。
-const APP_VERSION = '20261130-004';
+const APP_VERSION = '20261130-005';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js')
     .then(reg => {
