@@ -2195,10 +2195,10 @@ function _calBuildCellsHTML(monthDate) {
           const tkOv2 = TAIKIN_OVERRIDES[ovKey2];
           const t2  = skOv2 !== undefined ? minToTime(skOv2) : fmtTime(sh2.shukkinTime);
           const tk2 = tkOv2 !== undefined ? minToTime(tkOv2) : fmtTime(sh2.taikinTime);
-          rinjiTimeHtml = `<div class="cal-cell-time-row cal-ov">${t}<span class="cal-cell-time-sep">-</span>${tk}</div>` +
-                          `<div class="cal-cell-time-row cal-cell-time-row2 cal-ov">${t2}<span class="cal-cell-time-sep">-</span>${tk2}</div>`;
+          rinjiTimeHtml = `<div class="cal-cell-time-row"><span class="${skOv !== undefined ? 'cal-ov' : ''}">${t}</span><span class="cal-cell-time-sep">-</span><span class="${tkOv !== undefined ? 'cal-ov' : ''}">${tk}</span></div>` +
+                          `<div class="cal-cell-time-row cal-cell-time-row2"><span class="${skOv2 !== undefined ? 'cal-ov' : ''}">${t2}</span><span class="cal-cell-time-sep">-</span><span class="${tkOv2 !== undefined ? 'cal-ov' : ''}">${tk2}</span></div>`;
         } else {
-          rinjiTimeHtml = `<div class="cal-cell-time cal-ov">${t}</div><div class="cal-cell-time cal-cell-time-tk cal-ov">${tk}</div>`;
+          rinjiTimeHtml = `<div class="cal-cell-time${skOv !== undefined ? ' cal-ov' : ''}">${t}</div><div class="cal-cell-time cal-cell-time-tk${tkOv !== undefined ? ' cal-ov' : ''}">${tk}</div>`;
         }
         const rinjiTagText = sched.rinjiLabel ? `${_rinjiSeriesDisp(sched.rinjiLabel.series)}${sched.rinjiLabel.num}` : '臨時';
         bodyHtml = `<div class="cal-cell-dia cal-ov">${rinjiTagText}</div>${rinjiTimeHtml}`;
@@ -2460,10 +2460,10 @@ function _printBuildDayCellHTML(date, isAdjacent) {
         const tkOv2 = TAIKIN_OVERRIDES[ovKey2];
         const t2  = skOv2 !== undefined ? minToTime(skOv2) : fmtTime(sh2.shukkinTime);
         const tk2 = tkOv2 !== undefined ? minToTime(tkOv2) : fmtTime(sh2.taikinTime);
-        rinjiTimeHtml = `<div class="cal-cell-time-row cal-ov">${t}<span class="cal-cell-time-sep">-</span>${tk}</div>` +
-                        `<div class="cal-cell-time-row cal-cell-time-row2 cal-ov">${t2}<span class="cal-cell-time-sep">-</span>${tk2}</div>`;
+        rinjiTimeHtml = `<div class="cal-cell-time-row"><span class="${skOv !== undefined ? 'cal-ov' : ''}">${t}</span><span class="cal-cell-time-sep">-</span><span class="${tkOv !== undefined ? 'cal-ov' : ''}">${tk}</span></div>` +
+                        `<div class="cal-cell-time-row cal-cell-time-row2"><span class="${skOv2 !== undefined ? 'cal-ov' : ''}">${t2}</span><span class="cal-cell-time-sep">-</span><span class="${tkOv2 !== undefined ? 'cal-ov' : ''}">${tk2}</span></div>`;
       } else {
-        rinjiTimeHtml = `<div class="cal-cell-time cal-ov">${t}</div><div class="cal-cell-time cal-cell-time-tk cal-ov">${tk}</div>`;
+        rinjiTimeHtml = `<div class="cal-cell-time${skOv !== undefined ? ' cal-ov' : ''}">${t}</div><div class="cal-cell-time cal-cell-time-tk${tkOv !== undefined ? ' cal-ov' : ''}">${tk}</div>`;
       }
       const rinjiTagText = sched.rinjiLabel ? `${_rinjiSeriesDisp(sched.rinjiLabel.series)}${sched.rinjiLabel.num}` : '臨時';
       const rinjiIsSplit = sched.rinjiType === '中間' && sh2;
@@ -5661,7 +5661,7 @@ function installPWA() {
 <script>
 // ── PWA: Service Worker 登録 ──
 // ※バージョン日付は古い値を引き継がず、必ず編集する「当日」の日付に変更すること。日付が変わったら連番(NNN)は001にリセット。同日内の複数回編集は連番のみ加算。
-const APP_VERSION = '20261130-005';
+const APP_VERSION = '20261130-006';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js')
     .then(reg => {
