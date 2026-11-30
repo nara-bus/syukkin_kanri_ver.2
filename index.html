@@ -1844,19 +1844,19 @@ function _getScheduleRaw(date) {
   if (dia === 99) {
     const sh1 = { shukkinTime: '0:00', taikinTime: '0:00', rosen: '', _dateKey: key };
     const sh2 = { shukkinTime: '0:00', taikinTime: '0:00', rosen: '', _dateKey: key };
-    // WS実ダイヤは系統表データの出勤・退勤時刻をカードに反映（全日のみ）
-    if (rinjiLabel && rinjiLabel.series === 'WS' && rinjiType !== '中間' && typeof UNKOU_WS_TIME !== 'undefined') {
+    // 番号のデータがある場合は、最初に選んだ全日/中間は無視してデータを優先（1組=全日、2組=中間）
+    // データがない場合（Dや番号スキップなど）は、選んだ全日/中間のまま
+    if (rinjiLabel && rinjiLabel.series === 'WS' && typeof UNKOU_WS_TIME !== 'undefined') {
       const wt = UNKOU_WS_TIME['WS' + rinjiLabel.num + '-1|平'];
-      if (wt) { const wp = wt.split('〜'); sh1.shukkinTime = wp[0]; sh1.taikinTime = wp[1]; }
+      if (wt) { const wp = wt.split('〜'); sh1.shukkinTime = wp[0]; sh1.taikinTime = wp[1]; rinjiType = '全日'; }
     }
-    // A・C・高速ダイヤは出勤・退勤時刻データを曜日別にカードへ反映（枝番は-1の時刻）
     if (rinjiLabel && typeof JIKOKU_ACS !== 'undefined') {
       const jp = (JIKOKU_ACS[rinjiLabel.series] || {})[rinjiLabel.num];
       const pr = jp && jp[dayType === '土曜' ? '土' : dayType === '日祝' ? '日' : '平'];
       if (pr) {
-        sh1.shukkinTime = pr[0][0];
-        if (rinjiType === '中間') { sh1.taikinTime = pr[0][1]; if (pr[1]) { sh2.shukkinTime = pr[1][0]; sh2.taikinTime = pr[1][1]; } }
-        else sh1.taikinTime = pr[pr.length - 1][1];
+        sh1.shukkinTime = pr[0][0]; sh1.taikinTime = pr[0][1];
+        if (pr[1]) { sh2.shukkinTime = pr[1][0]; sh2.taikinTime = pr[1][1]; }
+        rinjiType = pr[1] ? '中間' : '全日';
       }
     }
     const shifts = (rinjiType === '中間') ? [sh1, sh2] : [sh1];
@@ -5652,7 +5652,7 @@ function installPWA() {
 <script>
 // ── PWA: Service Worker 登録 ──
 // ※バージョン日付は古い値を引き継がず、必ず編集する「当日」の日付に変更すること。日付が変わったら連番(NNN)は001にリセット。同日内の複数回編集は連番のみ加算。
-const APP_VERSION = '20261130-003';
+const APP_VERSION = '20261130-004';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js')
     .then(reg => {
