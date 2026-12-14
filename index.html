@@ -1755,7 +1755,7 @@ try { KYUKYU_NG_OVERRIDES = JSON.parse(localStorage.getItem(STORAGE_PREFIX+'kyuk
 function saveKyukyuNgOverrides() {
   try { localStorage.setItem(STORAGE_PREFIX+'kyukyuNgOverrides', JSON.stringify(KYUKYU_NG_OVERRIDES)); } catch(e) {}
 }
-// 予定メモ: { "2026-12-01": ["◯◯病院", "散髪"] }（画面表示専用。印刷・エクセルには出さない）
+// 予定: { "2026-12-01": [ {t:"病院", s:"09:00", e:"10:00"}, {t:"散髪", ad:true}, "旧メモ(文字列＝終日扱い)" ] }（画面表示専用。印刷・エクセルには出さない）
 function _loadMemos() {
   try {
     const m = JSON.parse(localStorage.getItem(STORAGE_PREFIX+'memos') || '{}');
@@ -2136,6 +2136,11 @@ const CAL_SLIDE_GAP = 20; // フリック中、月と月の境界に入れる隙
 
 function _calPrevMonth() { _calTabDate.setMonth(_calTabDate.getMonth() - 1); renderCalendarTab(); }
 function _calNextMonth() { _calTabDate.setMonth(_calTabDate.getMonth() + 1); renderCalendarTab(); }
+// 「週」ショートカット：今日を含む週を、今日が選択された状態で予定の週表示に開く
+function _calOpenWeek() {
+  openMemo(getDateKey(new Date()));
+  memoSetView('week');
+}
 function _calGoThisMonth() { _calTabDate = new Date(); _calTabDate.setDate(1); _calTabDate.setHours(0,0,0,0); renderCalendarTab(); }
 
 // 指定した月（monthDate＝その月の1日のDate）の日付セルHTMLを生成する。
@@ -2268,6 +2273,7 @@ function renderCalendarTab() {
       .cal-nav-btn:active { background:#e0e0e0; }
       .cal-today-btn { position:absolute; right:12px; top:50%; transform:translateY(-50%); height:34px; padding:0 14px; border-radius:8px; font-size:13px; font-weight:700; color:#2d6e50; cursor:pointer; font-family:inherit; transition:all 0.12s ease; line-height:1; background:linear-gradient(170deg, #ffffff 0%, #fafafa 60%, #f0f0f0 100%); border:1px solid #dcdcdc; box-shadow:0 4px 0 #bcbcbc, 0 6px 10px rgba(0,0,0,0.18); }
       .cal-today-btn:active { box-shadow:0 1px 0 #bcbcbc, inset 0 2px 4px rgba(0,0,0,0.12); transform:translateY(calc(-50% + 3px)); }
+      .cal-week-btn { right:auto; left:12px; }
       .cal-month-label { font-size:17px; font-weight:800; }
       .cal-dow-row { box-sizing:border-box; padding:0; display:grid; grid-template-columns:repeat(7,1fr); gap:2px; margin-bottom:4px; }
       .cal-dow-label { text-align:center; font-size:14px; font-weight:700; color:#888; padding-bottom:4px; }
@@ -2346,6 +2352,8 @@ function renderCalendarTab() {
       .cal-day-card-btnrow .cal-day-card-close { margin-top:0; width:auto; padding:12px 18px; }
       .cal-day-card-btnrow .btn-close { grid-column:2; justify-self:center; padding:9px 18px; background:linear-gradient(170deg, #f6f6f6 0%, #dedede 100%); border:1px solid #c4c4c4; border-bottom:3px solid #a8a8a8; box-shadow:0 2px 0 #a8a8a8, 0 3px 6px rgba(0,0,0,0.10), inset 0 1px 0 rgba(255,255,255,0.8); transition:all 0.1s ease; }
       .cal-day-card-btnrow .btn-close:active { border-bottom-width:1px; transform:translateY(2px); box-shadow:inset 0 2px 4px rgba(0,0,0,0.12), 0 1px 0 #a8a8a8; }
+      .cal-day-card-btnrow .memo-add { padding:9px 18px; font-size:14px; background:linear-gradient(170deg, #ff8a3d 0%, #e65100 100%); border:1px solid #cc4700; border-bottom:3px solid #a63a00; box-shadow:0 2px 0 #a63a00, 0 3px 6px rgba(230,81,0,0.25), inset 0 1px 0 rgba(255,255,255,0.45); transition:all 0.1s ease; }
+      .cal-day-card-btnrow .memo-add:active { border-bottom-width:1px; transform:translateY(2px); box-shadow:inset 0 2px 4px rgba(0,0,0,0.2), 0 1px 0 #a63a00; }
       .cal-day-card-btnrow .btn-memo { grid-column:3; justify-self:end; padding:9px 18px; opacity:0.55; background:linear-gradient(170deg, #ffe2cc 0%, #ffcfaa 100%); color:#000; border:1px solid #efb085; border-bottom:3px solid #dc9558; box-shadow:0 2px 0 #dc9558, 0 3px 6px rgba(230,81,0,0.12), inset 0 1px 0 rgba(255,255,255,0.8); transition:all 0.1s ease; }
       .cal-day-card-btnrow .btn-memo.has-memo { opacity:1; }
       .cal-day-card-btnrow .btn-memo:active { border-bottom-width:1px; transform:translateY(2px); box-shadow:inset 0 2px 4px rgba(0,0,0,0.12), 0 1px 0 #dc9558; }
@@ -2367,6 +2375,53 @@ function renderCalendarTab() {
       .memo-actions { display:flex; gap:8px; justify-content:flex-end; }
       .memo-add { border:none; background:#e65100; color:#fff; border-radius:10px; padding:10px 18px; font-size:14px; font-weight:700; cursor:pointer; }
       .memo-cancel { border:none; background:#eee; color:#333; border-radius:10px; padding:10px 18px; font-size:14px; font-weight:700; cursor:pointer; }
+      #tt-scroll { height:min(40vh,300px); overflow-y:auto; overscroll-behavior:contain; border:1px solid #ddd; border-radius:10px; margin-bottom:12px; background:#fff; }
+      #tt-inner { --hp:48px; position:relative; height:calc(var(--hp) * 24); margin:10px 0 10px; }
+      .tt-hr { position:absolute; left:0; right:0; height:0; border-top:1px solid #e0e0e0; }
+      .tt-hr span { position:absolute; left:0; top:-9px; width:48px; text-align:right; font-size:13px; color:#333; background:#fff; padding-right:6px; box-sizing:border-box; }
+      .tt-area { position:absolute; left:54px; right:6px; top:0; bottom:0; }
+      .tt-blk { position:absolute; box-sizing:border-box; background:#52996a; color:#fff; border-radius:6px; padding:2px 5px; overflow:hidden; font-size:13px; line-height:1.25; cursor:pointer; }
+      .tt-blk b { display:block; font-size:13px; }
+      .tt-blk span { display:block; font-size:13px; opacity:0.95; }
+      .tt-carry { background:#8fbf9f; cursor:default; }
+      .tt-sel { outline:3px solid #e65100; z-index:999 !important; }
+      .tt-adwrap { display:flex; flex-direction:column; gap:4px; margin-bottom:8px; }
+      .tt-ad { background:#e8f3ec; border-left:5px solid #52996a; border-radius:6px; padding:6px 8px; font-size:15px; color:#333; white-space:pre-wrap; word-break:break-all; cursor:pointer; }
+      .tt-ad span { font-size:11px; font-weight:700; color:#fff; background:#52996a; border-radius:4px; padding:1px 5px; margin-right:6px; }
+      .memo-ad-row { display:flex; align-items:center; gap:8px; font-size:16px; color:#333; }
+      .memo-ad-row input { width:20px; height:20px; }
+      .memo-time-row { display:flex; gap:10px; }
+      .memo-time-row label { flex:1; display:flex; align-items:center; gap:6px; font-size:14px; color:#333; }
+      .memo-time-row input { flex:1; min-width:0; padding:8px; font-size:17px; border:1px solid #ccc; border-radius:10px; font-family:inherit; }
+      .memo-delbtn { border:none; background:#fde2e2; color:#cc3333; border-radius:10px; padding:10px 18px; font-size:14px; font-weight:700; cursor:pointer; }
+      .tt-band { position:absolute; left:0; right:0; box-sizing:border-box; background:#959ed4; border-radius:6px; padding:1px 6px; text-align:left; font-size:13px; font-weight:700; color:#fff; overflow:hidden; white-space:nowrap; }
+      .tt-band-carry { opacity:0.6; }
+      .tt-blk { z-index:1; }
+      .tt-ad-auto { border-left:none; cursor:default; font-weight:700; }
+      .tt-ad-auto span { background:rgba(0,0,0,0.18); color:inherit; }
+      .tt-band.k-work, .tt-ad-auto.k-work, .wk-chip-auto.k-work { background:#959ed4; color:#fff; }
+      .tt-band.k-sp, .tt-ad-auto.k-sp, .wk-chip-auto.k-sp { background:#ef968c; color:#3a0d0d; }
+      .tt-band.k-nenkyu, .tt-ad-auto.k-nenkyu, .wk-chip-auto.k-nenkyu { background:#d8877f; color:#3a0d0d; }
+      .tt-band.k-kyu, .tt-ad-auto.k-kyu, .wk-chip-auto.k-kyu { background:#e4573b; color:#fff; }
+      .tt-band.k-yobi, .tt-ad-auto.k-yobi, .wk-chip-auto.k-yobi { background:#ef8a3c; color:#fff; }
+      .cal-day-card-btnrow .memo-viewbtn { grid-column:1; justify-self:start; }
+      #wk-wrap { display:flex; flex-direction:column; flex:1 1 auto; min-height:0; touch-action:pan-y; }
+      .wk-row { display:grid; grid-template-columns:48px repeat(7, 1fr); flex:0 0 auto; }
+      .wk-h { text-align:center; padding:2px 0 4px; cursor:pointer; font-size:11px; font-weight:700; }
+      .wk-h b { display:inline-block; min-width:26px; height:26px; line-height:26px; border-radius:50%; font-size:15px; }
+      .wk-sel b { background:#2d7a50; color:#fff; }
+      .wk-adrow { max-height:84px; overflow-y:auto; margin-bottom:4px; }
+      .wk-ad { min-width:0; }
+      .wk-chip { font-size:10px; line-height:1.2; margin:1px; padding:1px 2px; background:#e8f3ec; border-left:3px solid #52996a; border-radius:3px; color:#333; overflow:hidden; word-break:break-all; cursor:pointer; }
+      .wk-chip-auto { border-left:none; cursor:default; font-weight:700; }
+      .tt-area-wk { position:absolute; left:48px; right:0; top:0; bottom:0; display:grid; grid-template-columns:repeat(7, 1fr); }
+      .wk-col { position:relative; border-left:1px solid #e9e9e9; min-width:0; cursor:pointer; }
+      .wk-blk { padding:1px 2px; font-size:11px; border-radius:4px; }
+      .wk-blk b { font-size:11px; word-break:break-all; }
+      .wk-band { font-size:11px; padding:1px 2px; white-space:normal; word-break:break-all; line-height:1.2; }
+      #memo-box.memo-list-mode { display:flex; flex-direction:column; height:min(84vh, calc(100dvh - 28px)); max-height:none; overflow:hidden; }
+      #memo-box.memo-list-mode #tt-scroll { flex:1 1 auto; height:auto; min-height:0; margin-bottom:0; }
+      #memo-box.memo-list-mode .tt-adwrap, #memo-box.memo-list-mode .memo-title, #memo-box.memo-list-mode .cal-day-card-btnrow { flex:0 0 auto; }
       #cal-day-card-box .shift-card {
         background: #fdfaef;
         border: 1px solid rgba(90,150,115,0.45);
@@ -2379,6 +2434,7 @@ function renderCalendarTab() {
     </style>
     <div class="cal-tab-wrap">
       <div class="cal-nav-row">
+        <button class="cal-today-btn cal-week-btn" onclick="_calOpenWeek()">週</button>
         <button class="cal-nav-btn" onclick="_calPrevMonth()">◀</button>
         <div class="cal-month-label">${monthLabel}</div>
         <button class="cal-nav-btn" onclick="_calNextMonth()">▶</button>
@@ -2822,7 +2878,7 @@ function openCalDayCard(dateKey, keepOrigin) {
     ${buildShiftCard(sched.shifts, sched.kyukyu, sched.yobi, sched.rinji, sched.special, getSchedule(addDays(date, -1)), getSchedule(addDays(date, 1)), sched.rinjiLabel, sched.kyukyuLabel)}
     <div class="cal-day-card-btnrow">
       <button class="cal-day-card-close btn-close" onclick="closeCalDayCard()">閉じる</button>
-      <button class="cal-day-card-close btn-memo${_memoCount(dateKey) ? ' has-memo' : ''}" onclick="openMemo('${dateKey}')">メモ</button>
+      <button class="cal-day-card-close btn-memo${_memoCount(dateKey) ? ' has-memo' : ''}" onclick="openMemo('${dateKey}')">予定</button>
     </div>
   `;
   document.getElementById('cal-day-card-overlay').classList.remove('hidden');
@@ -2914,6 +2970,10 @@ function _memoEsc(t) {
 function openMemo(dateKey) {
   _memoDateKey = dateKey;
   _memoEditIndex = null;
+  _memoMode = 'list';
+  _memoSc = null;
+  _memoView = 'day';
+  _memoWeekStart = null;
   let ov = document.getElementById('memo-overlay');
   if (!ov) {
     ov = document.createElement('div');
@@ -2926,64 +2986,327 @@ function openMemo(dateKey) {
   _memoRender();
   ov.classList.remove('hidden');
 }
+// 予定: 文字列＝旧メモ（時間なし→終日扱い）／ {t,s,e}＝時間あり ／ {t,ad:true}＝終日
+function _memoNorm(x) { return (typeof x === 'string') ? { t: x, ad: true } : x; }
+function _memoHM(s) { const a = String(s).split(':'); return (+a[0]) * 60 + (+a[1]); }
+// その日のダイヤ番号・出勤〜退勤を、予定の時間表に自動で入れるためのデータ（表示専用）
+function _memoAuto(dateKey) {
+  const p = dateKey.split('-').map(Number);
+  const sc = getSchedule(new Date(p[0], p[1] - 1, p[2]));
+  const out = { ad: [], segs: [] };
+  const tag = sc.rinji ? (sc.rinjiLabel ? `${sc.rinjiLabel.series}${sc.rinjiLabel.num}` : '臨時') : 'B' + sc.dia;
+  // 色の種類: work=青紫（普通の出勤）／sp=指定公休・ダイヤ変更(99)／nenkyu=年休／kyu=公休(赤)／yobi=予備
+  const kind = sc.special === '年休' ? 'nenkyu' : (sc.special || sc.rinji) ? 'sp' : 'work';
+  const label = tag + (sc.special || '');
+  // 指定公休・年休の日も、元のダイヤ（ダイヤ変更前）の出勤〜退勤をそのまま出す
+  (sc.shifts || []).forEach((sh, i) => {
+    const k = (sh._dateKey || dateKey) + '_' + i;
+    const so = SHUKKIN_OVERRIDES[k], eo = TAIKIN_OVERRIDES[k];
+    const s = so !== undefined ? so : timeToMin(sh.shukkinTime);
+    const e = eo !== undefined ? eo : timeToMin(sh.taikinTime);
+    if (s === null || e === null || e <= s) return;
+    out.segs.push({ tag, label, kind, s, e });
+  });
+  if (out.segs.length) return out;
+  if (sc.special) out.ad.push({ tag, text: sc.special, kind });
+  else if (sc.kyukyu) out.ad.push({ tag, text: (sc.kyukyuLabel && sc.kyukyuLabel !== '公休') ? sc.kyukyuLabel : '公休', kind: 'kyu' });
+  else if (sc.yobi) out.ad.push({ tag, text: '予備', kind: 'yobi' });
+  else out.ad.push({ tag, text: '時間未設定', kind: sc.rinji ? 'sp' : 'yobi' });
+  return out;
+}
+function _memoPrevKey(dateKey) {
+  const p = dateKey.split('-').map(Number);
+  return getDateKey(new Date(p[0], p[1] - 1, p[2] - 1));
+}
+// 重なった予定を横に並べる（列番号 col と、その塊の列数 cols を付ける）
+function _memoLayout(list) {
+  // 重なった予定は横に並べず、後から始まる方を少し右にずらして上に重ねる
+  list.sort((a, b) => a.s - b.s || b.e - a.e);
+  const ends = [];
+  list.forEach((sg, i) => {
+    let c = ends.findIndex(en => en <= sg.s);
+    if (c < 0) { c = ends.length; ends.push(sg.le); } else ends[c] = sg.le;
+    sg.col = c; sg.z = i + 1;
+  });
+}
+// 枠の位置：上下に少し隙間を空け、重なりの深さ分だけ左をずらす
+function _memoPos(sg, PX, minH, step) {
+  return `top:calc(var(--hp) * ${sg.s / 60} + 1.5px);height:max(${minH}px, calc(var(--hp) * ${(sg.e - sg.s) / 60} - 3px));left:${sg.col * step + 1}px;right:1px;z-index:${sg.z}`;
+}
+let _memoMode = 'list'; // 'list'＝予定表 / 'form'＝追加・編集フォーム
+let _memoSc = null;     // 予定表のスクロール位置（フォームから戻った時に復元）
+let _memoView = 'day';  // 'day'＝日表示 / 'week'＝週表示
+let _memoWeekStart = null; // 週表示の月曜日の日付キー
+let _memoHourPx = 48;   // 週表示の1時間の高さ(px)。2本指で24〜120に伸び縮み
+// その日の予定・自動のダイヤ帯をまとめて作る（日表示・週表示で共用）
+function _memoDayData(key) {
+  const raw = Array.isArray(MEMOS[key]) ? MEMOS[key] : [];
+  const adList = [], segs = [];
+  raw.forEach((x, i) => {
+    const m = _memoNorm(x);
+    if (m.ad || !m.s || !m.e) { adList.push({ m, i }); return; }
+    const s = _memoHM(m.s), e = _memoHM(m.e);
+    segs.push({ m, i, s, e: e > s ? e : 1440 });
+  });
+  // 前日から日をまたいで来た予定（0:00〜終了時刻）
+  const prev = MEMOS[_memoPrevKey(key)];
+  if (Array.isArray(prev)) prev.forEach(x => {
+    const m = _memoNorm(x);
+    if (m.ad || !m.s || !m.e) return;
+    const e = _memoHM(m.e);
+    if (e > 0 && e < _memoHM(m.s)) segs.push({ m, i: -1, s: 0, e, carry: true });
+  });
+  // ダイヤ番号＋出勤〜退勤（自動）
+  const auto = _memoAuto(key);
+  const autoSegs = auto.segs.map(a => ({ tag: a.tag, label: a.label, kind: a.kind, s: a.s, e: Math.min(a.e, 1440), rawE: a.e }));
+  _memoAuto(_memoPrevKey(key)).segs.forEach(a => {
+    if (a.e > 1440) autoSegs.push({ tag: a.tag, label: a.label, kind: a.kind, s: 0, e: a.e - 1440, carry: true });
+  });
+  const all = segs.concat(autoSegs);
+  all.forEach(sg => sg.le = Math.max(sg.e, sg.s + 22));
+  _memoLayout(all);
+  return { raw, adList, segs, auto, autoSegs };
+}
+function _memoMonday(key) {
+  const p = key.split('-').map(Number);
+  const off = (new Date(p[0], p[1] - 1, p[2]).getDay() + 6) % 7;
+  return getDateKey(new Date(p[0], p[1] - 1, p[2] - off));
+}
+function _memoDayHtml(D, hrs) {
+  const PX = 0.8; // 1時間=48px
+  const bands = D.autoSegs.map(a => {
+    const tm = a.carry ? `〜${minToTime(a.e)}（前日から）` : `${minToTime(a.s)}〜${minToTime(a.rawE)}`;
+    return `<div class="tt-band k-${a.kind}${a.carry ? ' tt-band-carry' : ''}" style="${_memoPos(a, PX, 18, 6)}">${a.label}　${tm}</div>`;
+  }).join('');
+  const blks = D.segs.map(sg => {
+    const cross = !sg.carry && _memoHM(sg.m.e) < _memoHM(sg.m.s);
+    const tm = sg.carry ? `〜${sg.m.e}（前日から）` : (cross ? `${sg.m.s}〜翌${sg.m.e}` : `${sg.m.s}〜${sg.m.e}`);
+    return `<div class="tt-blk${sg.carry ? ' tt-carry' : ''}${!sg.carry && sg.i === _memoEditIndex ? ' tt-sel' : ''}" style="${_memoPos(sg, PX, 18, 6)}"${sg.carry ? '' : ` onclick="memoEdit(${sg.i})"`}><b>${_memoEsc(sg.m.t.split('\n')[0])}</b><span>${tm}</span></div>`;
+  }).join('');
+  const autoAd = D.auto.ad.map(o => `<div class="tt-ad tt-ad-auto k-${o.kind}"><span>${o.tag}</span>${_memoEsc(o.text)}</div>`).join('');
+  const userAd = D.adList.map(o => `<div class="tt-ad${o.i === _memoEditIndex ? ' tt-sel' : ''}" onclick="memoEdit(${o.i})"><span>終日</span>${_memoEsc(o.m.t)}</div>`).join('');
+  const adHtml = (autoAd || userAd) ? `<div class="tt-adwrap">${autoAd}${userAd}</div>` : '';
+  return {
+    html: `<div id="wk-wrap">${adHtml}<div id="tt-scroll"><div id="tt-inner">${hrs}<div class="tt-area">${bands}${blks}</div></div></div></div>`,
+    starts: D.segs.concat(D.autoSegs).filter(x => !x.carry).map(x => x.s)
+  };
+}
+function _memoWeekHtml(hrs) {
+  const PX = 0.8;
+  const w0 = _memoWeekStart.split('-').map(Number);
+  const names = ['日','月','火','水','木','金','土'];
+  let head = '<div></div>', adrow = '<div></div>', cols = '', starts = [], first = null, last = null;
+  for (let i = 0; i < 7; i++) {
+    const dt = new Date(w0[0], w0[1] - 1, w0[2] + i);
+    const key = getDateKey(dt);
+    if (i === 0) first = dt;
+    if (i === 6) last = dt;
+    const D = _memoDayData(key);
+    const t = getDayType(dt);
+    const col = t === '土曜' ? '#1a5caa' : t === '日祝' ? '#cc3333' : '#444';
+    head += `<div class="wk-h${key === _memoDateKey ? ' wk-sel' : ''}" style="color:${col}" onclick="memoSelectDay('${key}')"><div>${names[dt.getDay()]}</div><b>${dt.getDate()}</b></div>`;
+    const chips = D.auto.ad.map(o => `<div class="wk-chip wk-chip-auto k-${o.kind}">${o.tag} ${_memoEsc(o.text)}</div>`).join('')
+      + D.adList.map(o => `<div class="wk-chip" onclick="event.stopPropagation();memoEditAt('${key}',${o.i})">${_memoEsc(o.m.t.split('\n')[0])}</div>`).join('');
+    adrow += `<div class="wk-ad" onclick="memoOpenDay('${key}')">${chips}</div>`;
+    const bands = D.autoSegs.map(a => `<div class="tt-band wk-band k-${a.kind}${a.carry ? ' tt-band-carry' : ''}" style="${_memoPos(a, PX, 16, 4)}">${a.label}</div>`).join('');
+    const blks = D.segs.map(sg => {
+      return `<div class="tt-blk wk-blk${sg.carry ? ' tt-carry' : ''}" style="${_memoPos(sg, PX, 16, 4)}"${sg.carry ? '' : ` onclick="event.stopPropagation();memoEditAt('${key}',${sg.i})"`}><b>${_memoEsc(sg.m.t.split('\n')[0])}</b></div>`;
+    }).join('');
+    cols += `<div class="wk-col" onclick="memoOpenDay('${key}')">${bands}${blks}</div>`;
+    starts = starts.concat(D.segs.concat(D.autoSegs).filter(x => !x.carry).map(x => x.s));
+  }
+  return {
+    title: `${first.getMonth() + 1}/${first.getDate()}〜${last.getMonth() + 1}/${last.getDate()}`,
+    html: `<div id="wk-wrap"><div class="wk-row">${head}</div><div class="wk-row wk-adrow">${adrow}</div><div id="tt-scroll"><div id="tt-inner" style="--hp:${_memoHourPx}px">${hrs}<div class="tt-area-wk">${cols}</div></div></div></div>`,
+    starts
+  };
+}
 function _memoRender() {
   if (!_memoDateKey) return;
   const p = _memoDateKey.split('-').map(Number);
   const dow = ['日','月','火','水','木','金','土'][new Date(p[0], p[1] - 1, p[2]).getDay()];
-  const list = Array.isArray(MEMOS[_memoDateKey]) ? MEMOS[_memoDateKey] : [];
-  const editing = _memoEditIndex !== null && list[_memoEditIndex] !== undefined;
+  const raw = Array.isArray(MEMOS[_memoDateKey]) ? MEMOS[_memoDateKey] : [];
+  const editing = _memoEditIndex !== null && raw[_memoEditIndex] !== undefined;
   if (!editing) _memoEditIndex = null;
-  const listHtml = list.length
-    ? `<ul class="memo-list">${list.map((t, i) => `<li class="memo-item${editing && i === _memoEditIndex ? ' memo-item-editing' : ''}"><span class="memo-text">${_memoEsc(t)}</span><span class="memo-btns"><button class="memo-edit" onclick="memoEdit(${i})">編集</button><button class="memo-del" onclick="memoDelete(${i})">削除</button></span></li>`).join('')}</ul>`
-    : '<div class="memo-empty">メモはまだありません</div>';
-  document.getElementById('memo-box').innerHTML = `
-    <div class="memo-title">📝 メモ　${p[1]}/${p[2]}（${dow}）</div>
-    ${listHtml}
-    ${editing ? '<div class="memo-editing">✏️ 編集中</div>' : ''}
-    <div class="memo-input-row">
-      <textarea id="memo-input" rows="3" maxlength="200"></textarea>
-      <div class="memo-actions">${editing ? '<button class="memo-cancel" onclick="memoCancelEdit()">キャンセル</button>' : ''}<button class="memo-add" onclick="memoSubmit()">${editing ? '更新' : '追加'}</button></div>
-    </div>
-    <div class="cal-day-card-btnrow"><button class="cal-day-card-close btn-close" onclick="closeMemo()">閉じる</button></div>`;
-  if (editing) document.getElementById('memo-input').value = list[_memoEditIndex];
+  const cur = editing ? _memoNorm(raw[_memoEditIndex]) : null;
+  const box = document.getElementById('memo-box');
+  const dayTitle = `📅 予定　${p[1]}/${p[2]}（${dow}）`;
+  if (_memoMode === 'form') {
+    box.className = '';
+    box.innerHTML = `
+      <div class="memo-title">${dayTitle}</div>
+      <div id="memo-form" class="memo-input-row">
+        ${editing ? '<div class="memo-editing">✏️ 編集中</div>' : ''}
+        <textarea id="memo-input" rows="2" maxlength="200" placeholder="予定項目"></textarea>
+        <label class="memo-ad-row"><input type="checkbox" id="memo-ad" onchange="memoToggleAd()">終日</label>
+        <div class="memo-time-row"><label>開始<input type="time" id="memo-s"></label><label>終了<input type="time" id="memo-e"></label></div>
+        <div class="memo-actions"><button class="memo-cancel" onclick="memoCancelEdit()">キャンセル</button>${editing ? '<button class="memo-delbtn" onclick="memoDelete(_memoEditIndex)">削除</button>' : ''}<button class="memo-add" onclick="memoSubmit()">${editing ? '更新' : '追加'}</button></div>
+      </div>`;
+    const sEl = document.getElementById('memo-s'), eEl = document.getElementById('memo-e'), adEl = document.getElementById('memo-ad');
+    if (editing) {
+      document.getElementById('memo-input').value = cur.t;
+      adEl.checked = !!(cur.ad || !cur.s || !cur.e);
+      sEl.value = cur.s || '09:00';
+      eEl.value = cur.e || '10:00';
+    } else {
+      sEl.value = '09:00';
+      eEl.value = '10:00';
+    }
+    memoToggleAd();
+    return;
+  }
+  let hrs = '';
+  for (let h = 0; h < 24; h++) hrs += `<div class="tt-hr" style="top:calc(var(--hp) * ${h})"><span>${h}:00</span></div>`;
+  const week = _memoView === 'week';
+  const V = week ? _memoWeekHtml(hrs) : _memoDayHtml(_memoDayData(_memoDateKey), hrs);
+  box.className = 'memo-list-mode';
+  box.innerHTML = `
+    <div class="memo-title">${week ? '📅 予定　' + V.title : dayTitle}</div>
+    ${V.html}
+    <div class="cal-day-card-btnrow"><button class="cal-day-card-close btn-close memo-viewbtn" onclick="memoSetView('${week ? 'day' : 'week'}')">${week ? '日' : '週'}</button><button class="cal-day-card-close btn-close" onclick="closeMemo()">閉じる</button><button class="memo-add" style="grid-column:3;justify-self:end" onclick="memoOpenAdd()">追加</button></div>`;
+  const sc = document.getElementById('tt-scroll');
+  if (_memoSc !== null) sc.scrollTop = _memoSc;
+  else {
+    const first = V.starts.length ? Math.min(...V.starts) : 6 * 60;
+    sc.scrollTop = Math.max(0, first / 60 - 1) * (week ? _memoHourPx : 48);
+  }
+  // 左右フリック：週表示は前の週／翌週、日表示は前日／翌日。週表示は2本指（つまむ・縦にフリック）で表を伸び縮み
+  const wrap = document.getElementById('wk-wrap');
+  let x0 = null, y0 = null, pinch = null;
+  wrap.addEventListener('touchstart', e => {
+    if (week && e.touches.length === 2) {
+      x0 = null;
+      const a = e.touches[0], b = e.touches[1];
+      const scEl = document.getElementById('tt-scroll');
+      const top = scEl.getBoundingClientRect().top;
+      const mid = (a.clientY + b.clientY) / 2;
+      pinch = { dist: Math.max(Math.abs(a.clientY - b.clientY), 40), mid, top, hp: _memoHourPx,
+                anchor: (scEl.scrollTop + mid - top - 10) / _memoHourPx };
+    } else if (e.touches.length === 1 && !pinch) {
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+    }
+  }, { passive: true });
+  wrap.addEventListener('touchmove', e => {
+    if (!pinch || e.touches.length !== 2) return;
+    e.preventDefault();
+    const a = e.touches[0], b = e.touches[1];
+    const dist = Math.max(Math.abs(a.clientY - b.clientY), 40);
+    const drag = (a.clientY + b.clientY) / 2 - pinch.mid; // 下へ＝伸ばす、上へ＝縮める
+    const hp = Math.max(24, Math.min(120, pinch.hp * (dist / pinch.dist) * Math.exp(drag / 250)));
+    _memoHourPx = hp;
+    document.getElementById('tt-inner').style.setProperty('--hp', hp + 'px');
+    document.getElementById('tt-scroll').scrollTop = pinch.anchor * hp + 10 - (pinch.mid - pinch.top);
+  }, { passive: false });
+  wrap.addEventListener('touchend', e => {
+    if (pinch) { if (e.touches.length < 2) pinch = null; x0 = null; return; }
+    if (x0 === null) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - x0, dy = t.clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      if (week) memoWeekShift(dx < 0 ? 1 : -1); else memoDayShift(dx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
+  wrap.addEventListener('touchcancel', () => { x0 = null; pinch = null; }, { passive: true });
+}
+function memoToggleAd() {
+  const ad = document.getElementById('memo-ad').checked;
+  document.getElementById('memo-s').disabled = ad;
+  document.getElementById('memo-e').disabled = ad;
+  document.querySelector('.memo-time-row').style.opacity = ad ? '0.4' : '1';
 }
 // 新規追加、または編集中なら上書き更新（改行は保持。前後の空白・空行だけ取り除く）
 function memoSubmit() {
   const el = document.getElementById('memo-input');
   const text = el ? el.value.replace(/\r\n?/g, '\n').trim().slice(0, 200) : '';
   if (!_memoDateKey || !text) return;
+  const ad = document.getElementById('memo-ad').checked;
+  const s = document.getElementById('memo-s').value, e = document.getElementById('memo-e').value;
+  if (!ad) {
+    if (!s || !e) { alert('⚠️ 開始と終了の時間を入れてください\n（時間を決めない予定は「終日」にチェック）'); return; }
+    if (s === e) { alert('⚠️ 開始と終了が同じ時間になっています'); return; }
+  }
+  const item = ad ? { t: text, ad: true } : { t: text, s: s, e: e };
   if (!Array.isArray(MEMOS[_memoDateKey])) MEMOS[_memoDateKey] = [];
   const list = MEMOS[_memoDateKey];
   if (_memoEditIndex !== null && _memoEditIndex < list.length) {
-    list[_memoEditIndex] = text;
+    list[_memoEditIndex] = item;
     _memoEditIndex = null;
   } else {
-    list.push(text);
+    list.push(item);
   }
+  _memoEditIndex = null;
+  _memoMode = 'list';
   saveMemos();
   _memoRender();
   _calRefreshAfterEdit();
 }
+function _memoSaveScroll() {
+  const sc = document.getElementById('tt-scroll');
+  if (sc) _memoSc = sc.scrollTop;
+}
+function memoOpenAdd() {
+  _memoSaveScroll();
+  _memoEditIndex = null;
+  _memoMode = 'form';
+  _memoRender();
+}
 function memoEdit(index) {
   const list = MEMOS[_memoDateKey];
   if (!Array.isArray(list) || index < 0 || index >= list.length) return;
+  _memoSaveScroll();
   _memoEditIndex = index;
+  _memoMode = 'form';
   _memoRender();
-  const el = document.getElementById('memo-input');
-  if (el) el.focus();
 }
 function memoCancelEdit() {
   _memoEditIndex = null;
+  _memoMode = 'list';
   _memoRender();
+}
+function memoSetView(v) {
+  _memoView = v;
+  if (v === 'week') _memoWeekStart = _memoMonday(_memoDateKey);
+  _memoSc = null;
+  _memoRender();
+}
+function memoOpenDay(key) {
+  _memoDateKey = key;
+  _memoView = 'day';
+  _memoSc = null;
+  _memoRender();
+}
+function memoDayShift(n) {
+  const p = _memoDateKey.split('-').map(Number);
+  _memoDateKey = getDateKey(new Date(p[0], p[1] - 1, p[2] + n));
+  _memoSaveScroll();
+  _memoRender();
+}
+function memoWeekShift(n) {
+  const p = _memoWeekStart.split('-').map(Number);
+  _memoWeekStart = getDateKey(new Date(p[0], p[1] - 1, p[2] + 7 * n));
+  _memoSaveScroll();
+  _memoRender();
+}
+function memoSelectDay(key) {
+  _memoDateKey = key;
+  _memoSaveScroll();
+  _memoRender();
+}
+function memoEditAt(key, index) {
+  _memoDateKey = key;
+  memoEdit(index);
 }
 function memoDelete(index) {
   const list = MEMOS[_memoDateKey];
   if (!Array.isArray(list) || index < 0 || index >= list.length) return;
-  const head = list[index].split('\n')[0];
-  if (!confirm('このメモを削除しますか？\n「' + head.slice(0, 20) + (head.length > 20 || list[index].includes('\n') ? '…' : '') + '」')) return;
+  const t = _memoNorm(list[index]).t;
+  const head = t.split('\n')[0];
+  if (!confirm('この予定を削除しますか？\n「' + head.slice(0, 20) + (head.length > 20 || t.includes('\n') ? '…' : '') + '」')) return;
   list.splice(index, 1);
   if (!list.length) delete MEMOS[_memoDateKey];
   _memoEditIndex = null;
+  _memoMode = 'list';
   saveMemos();
   _memoRender();
   _calRefreshAfterEdit();
@@ -5661,7 +5984,7 @@ function installPWA() {
 <script>
 // ── PWA: Service Worker 登録 ──
 // ※バージョン日付は古い値を引き継がず、必ず編集する「当日」の日付に変更すること。日付が変わったら連番(NNN)は001にリセット。同日内の複数回編集は連番のみ加算。
-const APP_VERSION = '20261130-006';
+const APP_VERSION = '20261214-010';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js')
     .then(reg => {
