@@ -2380,13 +2380,13 @@ function renderCalendarTab() {
       .tt-hr { position:absolute; left:0; right:0; height:0; border-top:1px solid #e0e0e0; }
       .tt-hr span { position:absolute; left:0; top:-9px; width:48px; text-align:right; font-size:13px; color:#333; background:#fff; padding-right:6px; box-sizing:border-box; }
       .tt-area { position:absolute; left:54px; right:6px; top:0; bottom:0; }
-      .tt-blk { position:absolute; box-sizing:border-box; background:#52996a; color:#fff; border-radius:6px; padding:2px 5px; overflow:hidden; font-size:13px; line-height:1.25; cursor:pointer; }
-      .tt-blk b { display:block; font-size:13px; }
-      .tt-blk span { display:block; font-size:13px; opacity:0.95; }
+      .tt-blk { position:absolute; box-sizing:border-box; background:#52996a; color:#fff; border-radius:6px; padding:2px 5px; overflow:hidden; font-size:14px; line-height:1.25; cursor:pointer; }
+      .tt-blk b { display:block; font-size:14px; font-weight:500; }
+      .tt-blk span { display:block; font-size:14px; opacity:0.95; }
       .tt-carry { opacity:0.6; cursor:default; }
       .tt-sel { outline:3px solid #e65100; z-index:999 !important; }
       .tt-adwrap { display:flex; flex-direction:column; gap:4px; margin-bottom:8px; }
-      .tt-ad { background:#e8f3ec; border-left:5px solid #52996a; border-radius:6px; padding:6px 8px; font-size:13px; font-weight:700; color:#333; white-space:nowrap; overflow:hidden; text-overflow:clip; cursor:pointer; }
+      .tt-ad { background:#e8f3ec; border-left:5px solid #52996a; border-radius:6px; padding:6px 8px; font-size:14px; font-weight:500; color:#333; white-space:nowrap; overflow:hidden; text-overflow:clip; cursor:pointer; }
       .tt-ad span { margin-right:8px; }
       .memo-ad-row { display:flex; align-items:center; gap:8px; font-size:16px; color:#333; }
       .memo-ad-row input { width:20px; height:20px; }
@@ -2394,7 +2394,7 @@ function renderCalendarTab() {
       .memo-time-row label { flex:1; display:flex; align-items:center; gap:6px; font-size:14px; color:#333; }
       .memo-time-row input { flex:1; min-width:0; padding:8px; font-size:17px; border:1px solid #ccc; border-radius:10px; font-family:inherit; }
       .memo-delbtn { border:none; background:#fde2e2; color:#cc3333; border-radius:10px; padding:10px 18px; font-size:14px; font-weight:700; cursor:pointer; }
-      .tt-band { position:absolute; left:0; right:0; box-sizing:border-box; background:#959ed4; border-radius:6px; padding:1px 6px; text-align:left; font-size:13px; font-weight:700; color:#fff; overflow:hidden; white-space:nowrap; }
+      .tt-band { position:absolute; left:0; right:0; box-sizing:border-box; background:#959ed4; border-radius:6px; padding:1px 6px; text-align:left; font-size:14px; font-weight:500; color:#fff; overflow:hidden; white-space:nowrap; }
       .tt-band-carry { opacity:0.6; }
       .tt-blk { z-index:1; }
       .tt-blk.c-purple, .tt-ad.c-purple, .wk-chip.c-purple, .memo-sw.c-purple { background:#959ed4; color:#fff; }
@@ -2407,7 +2407,7 @@ function renderCalendarTab() {
       .memo-colors { margin-left:auto; display:flex; gap:12px; padding-right:4px; }
       .memo-sw { width:30px; height:30px; border-radius:50%; border:none; padding:0; cursor:pointer; }
       .memo-sw.on { outline:3px solid #333; outline-offset:2px; }
-      .tt-ad-auto { border-left:none; cursor:default; font-weight:700; }
+      .tt-ad-auto { border-left:none; cursor:default; }
       .tt-band.k-work, .tt-ad-auto.k-work, .wk-chip-auto.k-work { background:#959ed4; color:#fff; }
       .tt-band.k-sp, .tt-ad-auto.k-sp, .wk-chip-auto.k-sp { background:#ef968c; color:#3a0d0d; }
       .tt-band.k-nenkyu, .tt-ad-auto.k-nenkyu, .wk-chip-auto.k-nenkyu { background:#d8877f; color:#3a0d0d; }
@@ -6018,7 +6018,7 @@ function installPWA() {
 <script>
 // ── PWA: Service Worker 登録 ──
 // ※バージョン日付は古い値を引き継がず、必ず編集する「当日」の日付に変更すること。日付が変わったら連番(NNN)は001にリセット。同日内の複数回編集は連番のみ加算。
-const APP_VERSION = '20261214-017';
+const APP_VERSION = '20261214-018';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js')
     .then(reg => {
