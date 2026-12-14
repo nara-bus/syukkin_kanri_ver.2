@@ -2371,7 +2371,7 @@ function renderCalendarTab() {
       .memo-empty { text-align:center; color:#999; font-size:13px; padding:10px 0 14px; }
       .memo-editing { font-size:12px; font-weight:700; color:#e65100; margin-bottom:4px; }
       .memo-input-row { display:flex; flex-direction:column; gap:8px; }
-      #memo-input { width:100%; box-sizing:border-box; padding:10px; border:1px solid #ccc; border-radius:10px; font-size:18px; font-family:inherit; resize:none; }
+      #memo-input, #memo-desc { width:100%; box-sizing:border-box; padding:10px; border:1px solid #ccc; border-radius:10px; font-size:18px; font-family:inherit; resize:none; }
       .memo-actions { display:flex; gap:8px; justify-content:flex-end; }
       .memo-add { border:none; background:#e65100; color:#fff; border-radius:10px; padding:10px 18px; font-size:14px; font-weight:700; cursor:pointer; }
       .memo-cancel { border:none; background:#eee; color:#333; border-radius:10px; padding:10px 18px; font-size:14px; font-weight:700; cursor:pointer; }
@@ -2383,11 +2383,11 @@ function renderCalendarTab() {
       .tt-blk { position:absolute; box-sizing:border-box; background:#52996a; color:#fff; border-radius:6px; padding:2px 5px; overflow:hidden; font-size:13px; line-height:1.25; cursor:pointer; }
       .tt-blk b { display:block; font-size:13px; }
       .tt-blk span { display:block; font-size:13px; opacity:0.95; }
-      .tt-carry { background:#8fbf9f; cursor:default; }
+      .tt-carry { opacity:0.6; cursor:default; }
       .tt-sel { outline:3px solid #e65100; z-index:999 !important; }
       .tt-adwrap { display:flex; flex-direction:column; gap:4px; margin-bottom:8px; }
-      .tt-ad { background:#e8f3ec; border-left:5px solid #52996a; border-radius:6px; padding:6px 8px; font-size:15px; color:#333; white-space:pre-wrap; word-break:break-all; cursor:pointer; }
-      .tt-ad span { font-size:11px; font-weight:700; color:#fff; background:#52996a; border-radius:4px; padding:1px 5px; margin-right:6px; }
+      .tt-ad { background:#e8f3ec; border-left:5px solid #52996a; border-radius:6px; padding:6px 8px; font-size:15px; color:#333; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
+      .tt-ad span { font-size:11px; font-weight:700; color:inherit; background:rgba(0,0,0,0.18); border-radius:4px; padding:1px 5px; margin-right:6px; }
       .memo-ad-row { display:flex; align-items:center; gap:8px; font-size:16px; color:#333; }
       .memo-ad-row input { width:20px; height:20px; }
       .memo-time-row { display:flex; gap:10px; }
@@ -2397,6 +2397,16 @@ function renderCalendarTab() {
       .tt-band { position:absolute; left:0; right:0; box-sizing:border-box; background:#959ed4; border-radius:6px; padding:1px 6px; text-align:left; font-size:13px; font-weight:700; color:#fff; overflow:hidden; white-space:nowrap; }
       .tt-band-carry { opacity:0.6; }
       .tt-blk { z-index:1; }
+      .tt-blk.c-purple, .tt-ad.c-purple, .wk-chip.c-purple, .memo-sw.c-purple { background:#959ed4; color:#fff; }
+      .tt-blk.c-green, .tt-ad.c-green, .wk-chip.c-green, .memo-sw.c-green { background:#52996a; color:#fff; }
+      .tt-blk.c-red, .tt-ad.c-red, .wk-chip.c-red, .memo-sw.c-red { background:#e4573b; color:#fff; }
+      .tt-blk.c-orange, .tt-ad.c-orange, .wk-chip.c-orange, .memo-sw.c-orange { background:#ef8a3c; color:#fff; }
+      .tt-blk.c-pink, .tt-ad.c-pink, .wk-chip.c-pink, .memo-sw.c-pink { background:#ef968c; color:#3a0d0d; }
+      .tt-ad[class*=" c-"], .wk-chip[class*=" c-"] { border-left:none; }
+      .memo-ad-lab { display:flex; align-items:center; gap:8px; }
+      .memo-colors { margin-left:auto; display:flex; gap:12px; padding-right:4px; }
+      .memo-sw { width:30px; height:30px; border-radius:50%; border:none; padding:0; cursor:pointer; }
+      .memo-sw.on { outline:3px solid #333; outline-offset:2px; }
       .tt-ad-auto { border-left:none; cursor:default; font-weight:700; }
       .tt-ad-auto span { background:rgba(0,0,0,0.18); color:inherit; }
       .tt-band.k-work, .tt-ad-auto.k-work, .wk-chip-auto.k-work { background:#959ed4; color:#fff; }
@@ -2412,13 +2422,13 @@ function renderCalendarTab() {
       .wk-sel b { background:#2d7a50; color:#fff; }
       .wk-adrow { max-height:84px; overflow-y:auto; margin-bottom:4px; }
       .wk-ad { min-width:0; }
-      .wk-chip { font-size:10px; line-height:1.2; margin:1px; padding:1px 2px; background:#e8f3ec; border-left:3px solid #52996a; border-radius:3px; color:#333; overflow:hidden; word-break:break-all; cursor:pointer; }
+      .wk-chip { font-size:12px; line-height:1.35; margin:1px; padding:1px 2px; background:#e8f3ec; border-left:3px solid #52996a; border-radius:3px; color:#333; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
       .wk-chip-auto { border-left:none; cursor:default; font-weight:700; }
       .tt-area-wk { position:absolute; left:48px; right:0; top:0; bottom:0; display:grid; grid-template-columns:repeat(7, 1fr); }
       .wk-col { position:relative; border-left:1px solid #e9e9e9; min-width:0; cursor:pointer; }
-      .wk-blk { padding:1px 2px; font-size:11px; border-radius:4px; }
-      .wk-blk b { font-size:11px; word-break:break-all; }
-      .wk-band { font-size:11px; padding:1px 2px; white-space:normal; word-break:break-all; line-height:1.2; }
+      .wk-blk { padding:1px 2px; font-size:13px; border-radius:4px; }
+      .wk-blk b { font-size:13px; word-break:break-all; }
+      .wk-band { font-size:13px; padding:1px 2px; white-space:normal; word-break:break-all; line-height:1.2; }
       #memo-box.memo-list-mode { display:flex; flex-direction:column; height:calc(100vh - 12px); height:calc(100dvh - 12px); max-height:none; overflow:hidden; padding:10px 12px; }
       #memo-box.memo-list-mode .memo-title { margin-bottom:6px; }
       #memo-box.memo-list-mode .cal-day-card-btnrow { margin-top:8px; }
@@ -3041,6 +3051,8 @@ let _memoView = 'day';  // 'day'＝日表示 / 'week'＝週表示
 let _memoWeekStart = null; // 週表示の月曜日の日付キー
 let _memoHourPx = 48;   // 週表示の1時間の高さ(px)。2本指で24〜120に伸び縮み
 let _memoDayPx = 48;    // 日表示の1時間の高さ(px)。同じく2本指で伸び縮み
+let _memoFormColor = 'green'; // 追加・編集フォームで選んでいる表の色
+const MEMO_COLORS = [['purple', '紫'], ['green', '緑'], ['red', '赤'], ['orange', 'オレンジ'], ['pink', 'ピンク']];
 // その日の予定・自動のダイヤ帯をまとめて作る（日表示・週表示で共用）
 function _memoDayData(key) {
   const raw = Array.isArray(MEMOS[key]) ? MEMOS[key] : [];
@@ -3084,10 +3096,10 @@ function _memoDayHtml(D, hrs) {
   const blks = D.segs.map(sg => {
     const cross = !sg.carry && _memoHM(sg.m.e) < _memoHM(sg.m.s);
     const tm = sg.carry ? `〜${sg.m.e}（前日から）` : (cross ? `${sg.m.s}〜翌${sg.m.e}` : `${sg.m.s}〜${sg.m.e}`);
-    return `<div class="tt-blk${sg.carry ? ' tt-carry' : ''}${!sg.carry && sg.i === _memoEditIndex ? ' tt-sel' : ''}" style="${_memoPos(sg, PX, 18, 6)}"${sg.carry ? '' : ` onclick="memoEdit(${sg.i})"`}><b>${_memoEsc(sg.m.t.split('\n')[0])}</b><span>${tm}</span></div>`;
+    return `<div class="tt-blk c-${sg.m.c || 'green'}${sg.carry ? ' tt-carry' : ''}${!sg.carry && sg.i === _memoEditIndex ? ' tt-sel' : ''}" style="${_memoPos(sg, PX, 18, 6)}"${sg.carry ? '' : ` onclick="memoEdit(${sg.i})"`}><b>${_memoEsc(sg.m.t.split('\n')[0])}</b><span>${tm}</span></div>`;
   }).join('');
   const autoAd = D.auto.ad.map(o => `<div class="tt-ad tt-ad-auto k-${o.kind}"><span>${o.tag}</span>${_memoEsc(o.text)}</div>`).join('');
-  const userAd = D.adList.map(o => `<div class="tt-ad${o.i === _memoEditIndex ? ' tt-sel' : ''}" onclick="memoEdit(${o.i})"><span>終日</span>${_memoEsc(o.m.t)}</div>`).join('');
+  const userAd = D.adList.map(o => `<div class="tt-ad c-${o.m.c || 'green'}${o.i === _memoEditIndex ? ' tt-sel' : ''}" onclick="memoEdit(${o.i})"><span>終日</span>${_memoEsc(o.m.t)}</div>`).join('');
   const adHtml = (autoAd || userAd) ? `<div class="tt-adwrap">${autoAd}${userAd}</div>` : '';
   return {
     html: `<div id="wk-wrap">${adHtml}<div id="tt-scroll"><div id="tt-inner" style="--hp:${_memoDayPx}px">${hrs}<div class="tt-area">${bands}${blks}</div></div></div></div>`,
@@ -3108,12 +3120,12 @@ function _memoWeekHtml(hrs) {
     const t = getDayType(dt);
     const col = t === '土曜' ? '#1a5caa' : t === '日祝' ? '#cc3333' : '#444';
     head += `<div class="wk-h${key === _memoDateKey ? ' wk-sel' : ''}" style="color:${col}" onclick="memoSelectDay('${key}')"><div>${names[dt.getDay()]}</div><b>${dt.getDate()}</b></div>`;
-    const chips = D.auto.ad.map(o => `<div class="wk-chip wk-chip-auto k-${o.kind}">${o.tag} ${_memoEsc(o.text)}</div>`).join('')
-      + D.adList.map(o => `<div class="wk-chip" onclick="event.stopPropagation();memoEditAt('${key}',${o.i})">${_memoEsc(o.m.t.split('\n')[0])}</div>`).join('');
+    const chips = D.auto.ad.map(o => `<div class="wk-chip wk-chip-auto k-${o.kind}">${_memoEsc(o.tag.replace(/^B/, '') + o.text)}</div>`).join('')
+      + D.adList.map(o => `<div class="wk-chip c-${o.m.c || 'green'}" onclick="event.stopPropagation();memoEditAt('${key}',${o.i})">${_memoEsc(o.m.t.split('\n')[0])}</div>`).join('');
     adrow += `<div class="wk-ad" onclick="memoOpenDay('${key}')">${chips}</div>`;
     const bands = D.autoSegs.map(a => `<div class="tt-band wk-band k-${a.kind}${a.carry ? ' tt-band-carry' : ''}" style="${_memoPos(a, PX, 16, 4)}">${a.label}</div>`).join('');
     const blks = D.segs.map(sg => {
-      return `<div class="tt-blk wk-blk${sg.carry ? ' tt-carry' : ''}" style="${_memoPos(sg, PX, 16, 4)}"${sg.carry ? '' : ` onclick="event.stopPropagation();memoEditAt('${key}',${sg.i})"`}><b>${_memoEsc(sg.m.t.split('\n')[0])}</b></div>`;
+      return `<div class="tt-blk wk-blk c-${sg.m.c || 'green'}${sg.carry ? ' tt-carry' : ''}" style="${_memoPos(sg, PX, 16, 4)}"${sg.carry ? '' : ` onclick="event.stopPropagation();memoEditAt('${key}',${sg.i})"`}><b>${_memoEsc(sg.m.t.split('\n')[0])}</b></div>`;
     }).join('');
     cols += `<div class="wk-col" onclick="memoOpenDay('${key}')">${bands}${blks}</div>`;
     starts = starts.concat(D.segs.concat(D.autoSegs).filter(x => !x.carry).map(x => x.s));
@@ -3135,19 +3147,23 @@ function _memoRender() {
   const box = document.getElementById('memo-box');
   const dayTitle = `📅 予定　${p[1]}/${p[2]}（${dow}）`;
   if (_memoMode === 'form') {
+    _memoFormColor = editing ? (cur.c || 'green') : 'green';
     box.className = '';
     box.innerHTML = `
       <div class="memo-title">${dayTitle}</div>
       <div id="memo-form" class="memo-input-row">
         ${editing ? '<div class="memo-editing">✏️ 編集中</div>' : ''}
-        <textarea id="memo-input" rows="2" maxlength="200" placeholder="予定項目"></textarea>
-        <label class="memo-ad-row"><input type="checkbox" id="memo-ad" onchange="memoToggleAd()">終日</label>
+        <input type="text" id="memo-input" maxlength="100" placeholder="項目（表に表示）">
+        <textarea id="memo-desc" rows="3" maxlength="500" placeholder="説明"></textarea>
+        <div class="memo-ad-row"><label class="memo-ad-lab"><input type="checkbox" id="memo-ad" onchange="memoToggleAd()">終日</label><span class="memo-colors">${MEMO_COLORS.map(([k, n]) => `<button type="button" class="memo-sw c-${k}${k === _memoFormColor ? ' on' : ''}" aria-label="${n}" onclick="memoPickColor('${k}')"></button>`).join('')}</span></div>
         <div class="memo-time-row"><label>開始<input type="time" id="memo-s"></label><label>終了<input type="time" id="memo-e"></label></div>
         <div class="memo-actions"><button class="memo-cancel" onclick="memoCancelEdit()">キャンセル</button>${editing ? '<button class="memo-delbtn" onclick="memoDelete(_memoEditIndex)">削除</button>' : ''}<button class="memo-add" onclick="memoSubmit()">${editing ? '更新' : '追加'}</button></div>
       </div>`;
     const sEl = document.getElementById('memo-s'), eEl = document.getElementById('memo-e'), adEl = document.getElementById('memo-ad');
     if (editing) {
-      document.getElementById('memo-input').value = cur.t;
+      const lines = String(cur.t).split('\n'); // 旧メモの複数行は、1行目＝項目、2行目以降＝説明に振り分ける
+      document.getElementById('memo-input').value = lines[0];
+      document.getElementById('memo-desc').value = [lines.slice(1).join('\n'), cur.d || ''].filter(Boolean).join('\n');
       adEl.checked = !!(cur.ad || !cur.s || !cur.e);
       sEl.value = cur.s || '09:00';
       eEl.value = cur.e || '10:00';
@@ -3220,6 +3236,10 @@ function _memoRender() {
   }, { passive: true });
   wrap.addEventListener('touchcancel', () => { x0 = null; pinch = null; }, { passive: true });
 }
+function memoPickColor(c) {
+  _memoFormColor = c;
+  document.querySelectorAll('.memo-sw').forEach(b => b.classList.toggle('on', b.classList.contains('c-' + c)));
+}
 function memoToggleAd() {
   const ad = document.getElementById('memo-ad').checked;
   document.getElementById('memo-s').disabled = ad;
@@ -3229,7 +3249,9 @@ function memoToggleAd() {
 // 新規追加、または編集中なら上書き更新（改行は保持。前後の空白・空行だけ取り除く）
 function memoSubmit() {
   const el = document.getElementById('memo-input');
-  const text = el ? el.value.replace(/\r\n?/g, '\n').trim().slice(0, 200) : '';
+  const text = el ? el.value.trim().slice(0, 100) : '';
+  const dEl = document.getElementById('memo-desc');
+  const desc = dEl ? dEl.value.replace(/\r\n?/g, '\n').trim().slice(0, 500) : '';
   if (!_memoDateKey || !text) return;
   const ad = document.getElementById('memo-ad').checked;
   const s = document.getElementById('memo-s').value, e = document.getElementById('memo-e').value;
@@ -3237,7 +3259,9 @@ function memoSubmit() {
     if (!s || !e) { alert('⚠️ 開始と終了の時間を入れてください\n（時間を決めない予定は「終日」にチェック）'); return; }
     if (s === e) { alert('⚠️ 開始と終了が同じ時間になっています'); return; }
   }
-  const item = ad ? { t: text, ad: true } : { t: text, s: s, e: e };
+  const item = { t: text, c: _memoFormColor };
+  if (desc) item.d = desc;
+  if (ad) item.ad = true; else { item.s = s; item.e = e; }
   if (!Array.isArray(MEMOS[_memoDateKey])) MEMOS[_memoDateKey] = [];
   const list = MEMOS[_memoDateKey];
   if (_memoEditIndex !== null && _memoEditIndex < list.length) {
@@ -5995,7 +6019,7 @@ function installPWA() {
 <script>
 // ── PWA: Service Worker 登録 ──
 // ※バージョン日付は古い値を引き継がず、必ず編集する「当日」の日付に変更すること。日付が変わったら連番(NNN)は001にリセット。同日内の複数回編集は連番のみ加算。
-const APP_VERSION = '20261214-012';
+const APP_VERSION = '20261214-013';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js')
     .then(reg => {
