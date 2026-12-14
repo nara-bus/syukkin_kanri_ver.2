@@ -2386,8 +2386,8 @@ function renderCalendarTab() {
       .tt-carry { opacity:0.6; cursor:default; }
       .tt-sel { outline:3px solid #e65100; z-index:999 !important; }
       .tt-adwrap { display:flex; flex-direction:column; gap:4px; margin-bottom:8px; }
-      .tt-ad { background:#e8f3ec; border-left:5px solid #52996a; border-radius:6px; padding:6px 8px; font-size:15px; color:#333; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
-      .tt-ad span { font-size:11px; font-weight:700; color:inherit; background:rgba(0,0,0,0.18); border-radius:4px; padding:1px 5px; margin-right:6px; }
+      .tt-ad { background:#e8f3ec; border-left:5px solid #52996a; border-radius:6px; padding:6px 8px; font-size:13px; font-weight:700; color:#333; white-space:nowrap; overflow:hidden; text-overflow:clip; cursor:pointer; }
+      .tt-ad span { margin-right:8px; }
       .memo-ad-row { display:flex; align-items:center; gap:8px; font-size:16px; color:#333; }
       .memo-ad-row input { width:20px; height:20px; }
       .memo-time-row { display:flex; gap:10px; }
@@ -2408,7 +2408,6 @@ function renderCalendarTab() {
       .memo-sw { width:30px; height:30px; border-radius:50%; border:none; padding:0; cursor:pointer; }
       .memo-sw.on { outline:3px solid #333; outline-offset:2px; }
       .tt-ad-auto { border-left:none; cursor:default; font-weight:700; }
-      .tt-ad-auto span { background:rgba(0,0,0,0.18); color:inherit; }
       .tt-band.k-work, .tt-ad-auto.k-work, .wk-chip-auto.k-work { background:#959ed4; color:#fff; }
       .tt-band.k-sp, .tt-ad-auto.k-sp, .wk-chip-auto.k-sp { background:#ef968c; color:#3a0d0d; }
       .tt-band.k-nenkyu, .tt-ad-auto.k-nenkyu, .wk-chip-auto.k-nenkyu { background:#d8877f; color:#3a0d0d; }
@@ -2422,7 +2421,7 @@ function renderCalendarTab() {
       .wk-sel b { background:#2d7a50; color:#fff; }
       .wk-adrow { max-height:84px; overflow-y:auto; margin-bottom:4px; }
       .wk-ad { min-width:0; }
-      .wk-chip { font-size:12px; line-height:1.35; margin:1px; padding:1px 2px; background:#e8f3ec; border-left:3px solid #52996a; border-radius:3px; color:#333; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
+      .wk-chip { font-size:12px; line-height:1.35; margin:1px; padding:1px 2px; background:#e8f3ec; border-left:3px solid #52996a; border-radius:3px; color:#333; white-space:nowrap; overflow:hidden; text-overflow:clip; cursor:pointer; }
       .wk-chip-auto { border-left:none; cursor:default; font-weight:700; }
       .tt-area-wk { position:absolute; left:48px; right:0; top:0; bottom:0; display:grid; grid-template-columns:repeat(7, 1fr); }
       .wk-col { position:relative; border-left:1px solid #e9e9e9; min-width:0; cursor:pointer; }
@@ -6019,7 +6018,7 @@ function installPWA() {
 <script>
 // ── PWA: Service Worker 登録 ──
 // ※バージョン日付は古い値を引き継がず、必ず編集する「当日」の日付に変更すること。日付が変わったら連番(NNN)は001にリセット。同日内の複数回編集は連番のみ加算。
-const APP_VERSION = '20261214-013';
+const APP_VERSION = '20261214-015';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js')
     .then(reg => {
