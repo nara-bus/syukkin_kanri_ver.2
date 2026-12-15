@@ -2440,6 +2440,8 @@ function renderCalendarTab() {
       .memo-colors { margin-left:auto; display:flex; gap:12px; padding-right:4px; }
       .memo-sw { width:30px; height:30px; border-radius:50%; border:none; padding:0; cursor:pointer; }
       .memo-sw.on { outline:3px solid #333; outline-offset:2px; }
+      #memo-confirm .master-confirm-btns { justify-content:center; gap:12px; }
+      #memo-confirm .master-confirm-ok, #memo-confirm .master-confirm-cancel { flex:0 0 auto; padding:9px 18px; font-size:14px; }
       .tt-ad-auto { border-left:none; cursor:default; }
       .tt-band.k-work, .tt-ad-auto.k-work, .wk-chip-auto.k-work { background:#959ed4; color:#fff; }
       .tt-band.k-sp, .tt-ad-auto.k-sp, .wk-chip-auto.k-sp { background:#ef968c; color:#3a0d0d; }
@@ -5825,7 +5827,7 @@ setInterval(updateClock, 30000);
     <div class="master-confirm-sub" id="alt-choice-sub"></div>
     <div class="master-confirm-btns">
       <button class="master-confirm-ok" id="alt-choice-with" style="flex:1" onclick="altChoose(false)"></button>
-      <button class="master-confirm-ok" id="alt-choice-none" style="flex:1;background:linear-gradient(170deg,#ff5fc4,#ff21a8);border-color:#d4148a;border-bottom-color:#b30f74" onclick="altChoose(true)"></button>
+      <button class="master-confirm-ok" id="alt-choice-none" style="flex:1;background:linear-gradient(170deg,#f3a257,#e8872f);border-color:#d97a22;border-bottom-color:#b9651a" onclick="altChoose(true)"></button>
     </div>
   </div>
 </div>
@@ -6125,7 +6127,7 @@ function installPWA() {
 <script>
 // ── PWA: Service Worker 登録 ──
 // ※バージョン日付は古い値を引き継がず、必ず編集する「当日」の日付に変更すること。日付が変わったら連番(NNN)は001にリセット。同日内の複数回編集は連番のみ加算。
-const APP_VERSION = '20261215-001';
+const APP_VERSION = '20261215-002';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js')
     .then(reg => {
