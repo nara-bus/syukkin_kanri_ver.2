@@ -1738,6 +1738,16 @@ function saveTaikinOverrides() {
   try { localStorage.setItem(STORAGE_PREFIX+'taikinOverrides', JSON.stringify(TAIKIN_OVERRIDES)); } catch(e) {}
 }
 
+// 都跡あり／なしの選択（平日に上段・下段(alt)があるダイヤ用）: { "2026-12-10": 38 } = その日は「都跡なし」
+// 値はそのときのダイヤ番号。ダイヤ改正で番号が変わったら一致しなくなり、既定の「あり」に戻る。
+// ※ B38 を決め打ちにしない。どのダイヤに都跡の上段・下段があるかは ICHIRAN_DATA の alt で決まる
+//    （ダイヤ改正で都跡のダイヤ番号が変わっても、ICHIRAN_DATA の alt を付け替えれば動く）
+let ALT_OVERRIDES = {};
+try { ALT_OVERRIDES = JSON.parse(localStorage.getItem(STORAGE_PREFIX+'altOverrides') || '{}'); } catch(e) {}
+function saveAltOverrides() {
+  try { localStorage.setItem(STORAGE_PREFIX+'altOverrides', JSON.stringify(ALT_OVERRIDES)); } catch(e) {}
+}
+
 function saveDiaOverrides() {
   try { localStorage.setItem(STORAGE_PREFIX+'diaOverrides', JSON.stringify(DIA_OVERRIDES)); } catch(e) {}
 }
@@ -1881,7 +1891,30 @@ function _getScheduleRaw(date) {
   let badgeType = '';
   if (entry.type === '手入') badgeType = '手入';
   else if (row.shukkin2 && !row.alt) badgeType = '中間';
-  return { dia, dayType, shifts, entryType: badgeType, altLabel: row.alt || null };
+  // 上段（通常＝都跡あり）と下段（都跡なし）の2通りがある日は、選んだ方だけを返す（既定は「あり」）
+  let outShifts = shifts, altLabel = row.alt || null;
+  if (row.alt && shifts.length === 2) {
+    const none = ALT_OVERRIDES[key] === dia;
+    outShifts = [none ? shifts[1] : shifts[0]];
+    outShifts[0].alt = none ? row.alt : null;
+    altLabel = none ? row.alt : null;
+  }
+  return { dia, dayType, shifts: outShifts, entryType: badgeType, altLabel };
+}
+// その日が「都跡なし」を選んでいるか（ダイヤ番号が変わっていたら無効）
+function _altNoneActive(key) {
+  const v = ALT_OVERRIDES[key];
+  if (v === undefined) return false;
+  const p = key.split('-').map(Number);
+  const s = getSchedule(new Date(p[0], p[1] - 1, p[2]));
+  return s.dia === v && !!s.altLabel;
+}
+// 平日で、その番号に上段・下段(alt)があれば、下段の名前（例: 都跡なし）を返す
+function _altNameFor(dia, key) {
+  const p = key.split('-').map(Number);
+  if (getDayType(new Date(p[0], p[1] - 1, p[2])) !== '平日') return null;
+  const e = ICHIRAN_DATA.find(r => r.dia === dia);
+  return (e && e.hei && e.hei.alt) || null;
 }
 
 function fmtTime(t) {
@@ -2033,7 +2066,7 @@ function buildShiftCard(shifts, isKyukyu, isYobi, isRinji, specialLabel, prevSch
 
     return `
     <div class="shift-card">
-      ${sh.alt ? (i === 1 ? `<div class="alt-badge">${sh.alt}</div>` : '') : shifts.length > 1 ? `<div class="shift-sublabel">${i === 0 ? '中間前半' : '中間後半'}</div>` : ''}
+      ${sh.alt ? ((i === 1 || shifts.length === 1) ? `<div class="alt-badge">${sh.alt}</div>` : '') : shifts.length > 1 ? `<div class="shift-sublabel">${i === 0 ? '中間前半' : '中間後半'}</div>` : ''}
       ${isRinji ? `<div class="rinji-badge">${rinjiLabel ? `${_rinjiSeriesDisp(rinjiLabel.series)}${rinjiLabel.num}` : '臨時ダイヤ'}</div>` : ''}
       ${s.showOkibo ? `<div class="shift-row">
         <span class="shift-icon">⏰️</span>
@@ -2172,7 +2205,7 @@ function _calBuildCellsHTML(monthDate) {
       typeCls = dayType === '土曜' ? 'doy' : dayType === '日祝' ? 'nch' : 'hei';
       tapAttr = ` onclick="_calCellTap(this, '${getDateKey(date)}')"`;
       const dateKey0 = getDateKey(date);
-      const diaOv = DIA_OVERRIDES[dateKey0] !== undefined ? ' cal-ov' : '';
+      const diaOv = (DIA_OVERRIDES[dateKey0] !== undefined || _altNoneActive(dateKey0)) ? ' cal-ov' : '';
 
       if (sched.special) {
         const specialCls = sched.special === '年休' ? 'cal-tag-nenkyu' : 'cal-tag-special';
@@ -2357,9 +2390,9 @@ function renderCalendarTab() {
       .cal-day-card-btnrow .btn-memo { grid-column:3; justify-self:end; padding:9px 18px; opacity:0.55; background:linear-gradient(170deg, #ffe2cc 0%, #ffcfaa 100%); color:#000; border:1px solid #efb085; border-bottom:3px solid #dc9558; box-shadow:0 2px 0 #dc9558, 0 3px 6px rgba(230,81,0,0.12), inset 0 1px 0 rgba(255,255,255,0.8); transition:all 0.1s ease; }
       .cal-day-card-btnrow .btn-memo.has-memo { opacity:1; }
       .cal-day-card-btnrow .btn-memo:active { border-bottom-width:1px; transform:translateY(2px); box-shadow:inset 0 2px 4px rgba(0,0,0,0.12), 0 1px 0 #dc9558; }
-      #memo-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:160; display:flex; align-items:center; justify-content:center; padding:6px 14px; }
+      #memo-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:160; display:flex; align-items:center; justify-content:center; padding:0; }
       #memo-overlay.hidden { display:none; }
-      #memo-box { background:#fff; border-radius:16px; max-width:560px; width:100%; max-height:80vh; overflow-y:auto; padding:18px 16px 16px; box-shadow:0 10px 40px rgba(0,0,0,0.3); }
+      #memo-box { background:#fff; border-radius:16px; max-width:560px; width:calc(100% - 28px); max-height:80vh; overflow-y:auto; padding:18px 16px 16px; box-shadow:0 10px 40px rgba(0,0,0,0.3); }
       .memo-title { font-size:18px; font-weight:700; text-align:center; margin-bottom:12px; color:#333; }
       .memo-list { list-style:none; margin:0 0 12px; padding:0; }
       .memo-item { display:flex; align-items:center; gap:8px; padding:8px 4px; border-bottom:1px solid #ccc; }
@@ -2416,19 +2449,19 @@ function renderCalendarTab() {
       .cal-day-card-btnrow .memo-viewbtn { grid-column:1; justify-self:start; }
       #wk-wrap { display:flex; flex-direction:column; flex:1 1 auto; min-height:0; touch-action:pan-y; }
       .wk-row { display:grid; grid-template-columns:48px repeat(7, 1fr); flex:0 0 auto; }
-      .wk-h { text-align:center; padding:2px 0 4px; cursor:pointer; font-size:11px; font-weight:700; }
-      .wk-h b { display:inline-block; min-width:26px; height:26px; line-height:26px; border-radius:50%; font-size:15px; }
+      .wk-h { text-align:center; padding:2px 0 4px; cursor:pointer; font-size:13px; font-weight:700; }
+      .wk-h b { display:inline-block; min-width:30px; height:30px; line-height:30px; border-radius:50%; font-size:18px; }
       .wk-sel b { background:#2d7a50; color:#fff; }
       .wk-adrow { max-height:84px; overflow-y:auto; margin-bottom:4px; }
       .wk-ad { min-width:0; }
-      .wk-chip { font-size:14px; font-weight:500; line-height:21px; height:21px; margin:1px 1px 3px; padding:0 3px; background:#e8f3ec; border-left:3px solid #52996a; border-radius:5px; color:#333; white-space:nowrap; overflow:hidden; text-overflow:clip; cursor:pointer; }
+      .wk-chip { font-size:13px; font-weight:400; line-height:21px; height:21px; margin:1px 1px 3px; padding:0 3px; background:#e8f3ec; border-left:3px solid #52996a; border-radius:5px; color:#333; white-space:nowrap; overflow:hidden; text-overflow:clip; cursor:pointer; }
       .wk-chip-auto { border-left:none; cursor:default; }
       .tt-area-wk { position:absolute; left:48px; right:0; top:0; bottom:0; display:grid; grid-template-columns:repeat(7, 1fr); }
       .wk-col { position:relative; border-left:1px solid #e9e9e9; min-width:0; cursor:pointer; }
-      .wk-blk { padding:1px 2px; font-size:14px; border-radius:4px; }
-      .wk-blk b { font-size:14px; font-weight:500; word-break:break-all; }
-      .wk-band { font-size:14px; font-weight:500; padding:1px 2px; white-space:normal; word-break:break-all; line-height:1.2; }
-      #memo-box.memo-list-mode { display:flex; flex-direction:column; height:calc(100vh - 12px); height:calc(100dvh - 12px); max-height:none; overflow:hidden; padding:10px 12px; }
+      .wk-blk { padding:1px 2px; font-size:13px; border-radius:4px; }
+      .wk-blk b { font-size:13px; font-weight:400; word-break:break-all; }
+      .wk-band { font-size:13px; font-weight:400; padding:1px 2px; white-space:normal; word-break:break-all; line-height:1.2; }
+      #memo-box.memo-list-mode { display:flex; flex-direction:column; width:100%; max-width:none; border-radius:0; height:100vh; height:100dvh; max-height:none; overflow:hidden; padding:max(8px, env(safe-area-inset-top)) 6px max(8px, env(safe-area-inset-bottom)); }
       #memo-box.memo-list-mode .memo-title { margin-bottom:6px; }
       #memo-box.memo-list-mode .cal-day-card-btnrow { margin-top:8px; }
       #memo-box.memo-list-mode #tt-scroll { flex:1 1 auto; height:auto; min-height:0; margin-bottom:0; }
@@ -2502,7 +2535,7 @@ function _printBuildDayCellHTML(date, isAdjacent) {
     const sched = getSchedule(date);
     typeCls = dayType === '土曜' ? 'doy' : dayType === '日祝' ? 'nch' : 'hei';
     const dateKey0 = getDateKey(date);
-    const diaOv = DIA_OVERRIDES[dateKey0] !== undefined ? ' cal-ov' : '';
+    const diaOv = (DIA_OVERRIDES[dateKey0] !== undefined || _altNoneActive(dateKey0)) ? ' cal-ov' : '';
 
     if (sched.special) {
       const specialCls = sched.special === '年休' ? 'cal-tag-nenkyu' : 'cal-tag-special';
@@ -3261,11 +3294,39 @@ function memoSubmit() {
   const item = { t: text, c: _memoFormColor };
   if (desc) item.d = desc;
   if (ad) item.ad = true; else { item.s = s; item.e = e; }
+  // いきなり反映せず、確認フォームを出す（OKで反映）
+  _memoConfirmOpen(item);
+}
+// 確認フォーム（追加・更新を押したあと、OKを押すまで反映しない）
+let _memoPending = null;
+function _memoConfirmOpen(item) {
+  _memoPending = item;
+  const isEdit = _memoEditIndex !== null && Array.isArray(MEMOS[_memoDateKey]) && _memoEditIndex < MEMOS[_memoDateKey].length;
+  const p = _memoDateKey.split('-').map(Number);
+  const cn = (MEMO_COLORS.find(c => c[0] === item.c) || ['', ''])[1];
+  let ov = document.getElementById('memo-confirm');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'memo-confirm'; ov.className = 'alert-overlay'; document.body.appendChild(ov); }
+  ov.classList.remove('hidden');
+  ov.innerHTML = `<div class="master-confirm-box">
+    <div class="master-confirm-title">この内容で${isEdit ? '更新' : '追加'}しますか？</div>
+    <div class="master-confirm-sub" style="font-size:13px;color:#555;text-align:left"><b>${_memoEsc(item.t)}</b><br>${p[1]}/${p[2]}　${item.ad ? '終日' : item.s + '〜' + item.e}　${cn}</div>
+    <div class="master-confirm-btns"><button class="master-confirm-cancel" onclick="memoConfirmCancel()">キャンセル</button><button class="master-confirm-ok" onclick="memoConfirmOk()">OK</button></div>
+  </div>`;
+}
+function _memoConfirmClose() {
+  _memoPending = null;
+  const ov = document.getElementById('memo-confirm');
+  if (ov) ov.remove();
+}
+function memoConfirmCancel() { _memoConfirmClose(); }
+function memoConfirmOk() {
+  const item = _memoPending;
+  _memoConfirmClose();
+  if (!item || !_memoDateKey) return;
   if (!Array.isArray(MEMOS[_memoDateKey])) MEMOS[_memoDateKey] = [];
   const list = MEMOS[_memoDateKey];
   if (_memoEditIndex !== null && _memoEditIndex < list.length) {
     list[_memoEditIndex] = item;
-    _memoEditIndex = null;
   } else {
     list.push(item);
   }
@@ -4469,6 +4530,7 @@ function masterResetAllExecute() {
     masterOverrides:     localStorage.getItem(STORAGE_PREFIX+'masterOverrides')     || null,
     warningSuppressed:   localStorage.getItem(STORAGE_PREFIX+'warningSuppressed')   || null,
     kyukyuNgOverrides:   localStorage.getItem(STORAGE_PREFIX+'kyukyuNgOverrides')   || null,
+    altOverrides:        localStorage.getItem(STORAGE_PREFIX+'altOverrides')        || null,
     memos:               localStorage.getItem(STORAGE_PREFIX+'memos')               || null,
   };
   const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
@@ -4561,6 +4623,7 @@ async function doExport() {
     warningSuppressed:   localStorage.getItem(STORAGE_PREFIX+'warningSuppressed')   || null,
     masterOverrides:     localStorage.getItem(STORAGE_PREFIX+'masterOverrides')     || null,
     kyukyuNgOverrides:   localStorage.getItem(STORAGE_PREFIX+'kyukyuNgOverrides')   || null,
+    altOverrides:        localStorage.getItem(STORAGE_PREFIX+'altOverrides')        || null,
     memos:               localStorage.getItem(STORAGE_PREFIX+'memos')               || null,
   };
   const json = JSON.stringify(appData, null, 2);
@@ -4626,6 +4689,7 @@ function _applyImport(text, fname) {
     localStorage.setItem(STORAGE_PREFIX+'taikinOverrides', data.taikinOverrides || '{}');
     localStorage.setItem(STORAGE_PREFIX+'specialDayOverrides', data.specialDayOverrides || '{}');
     localStorage.setItem(STORAGE_PREFIX+'kyukyuNgOverrides', data.kyukyuNgOverrides || '{}');
+    localStorage.setItem(STORAGE_PREFIX+'altOverrides', data.altOverrides || '{}');
     localStorage.setItem(STORAGE_PREFIX+'memos', data.memos || '{}');
 
     // データ再読み込み
@@ -4636,6 +4700,7 @@ function _applyImport(text, fname) {
     try { TAIKIN_OVERRIDES     = JSON.parse(localStorage.getItem(STORAGE_PREFIX+'taikinOverrides') || '{}'); } catch(e) { TAIKIN_OVERRIDES = {}; }
     try { SPECIAL_DAY_OVERRIDES = JSON.parse(localStorage.getItem(STORAGE_PREFIX+'specialDayOverrides') || '{}'); } catch(e) { SPECIAL_DAY_OVERRIDES = {}; }
     try { KYUKYU_NG_OVERRIDES  = JSON.parse(localStorage.getItem(STORAGE_PREFIX+'kyukyuNgOverrides') || '{}'); } catch(e) { KYUKYU_NG_OVERRIDES = {}; }
+    try { ALT_OVERRIDES        = JSON.parse(localStorage.getItem(STORAGE_PREFIX+'altOverrides') || '{}'); } catch(e) { ALT_OVERRIDES = {}; }
     MEMOS = _loadMemos();
     applyMasterOverrides();
     if (currentView === 'calendar') renderCalendarTab();
@@ -4895,8 +4960,34 @@ function diaNumpadKey(k) {
   document.getElementById('dia-numpad-display').textContent = diaNumpadVal || '';
 }
 
+// ===== 都跡あり／なしの選択 =====
+let _altChoiceKey = null, _altChoiceDia = null;
+function openAltChoice(key, dia, name) {
+  _altChoiceKey = key; _altChoiceDia = dia;
+  const withName = name.endsWith('なし') ? name.replace(/なし$/, 'あり') : '通常';
+  const none = ALT_OVERRIDES[key] === dia;
+  document.getElementById('alt-choice-title').textContent = 'B' + dia + '（平日）';
+  document.getElementById('alt-choice-sub').textContent = 'いまは「' + (none ? name : withName) + '」';
+  document.getElementById('alt-choice-with').textContent = withName;
+  document.getElementById('alt-choice-none').textContent = name;
+  document.getElementById('alt-choice-overlay').classList.remove('hidden');
+}
+function closeAltChoice() {
+  document.getElementById('alt-choice-overlay').classList.add('hidden');
+}
+function altChoose(none) {
+  if (!_altChoiceKey) return closeAltChoice();
+  const was = ALT_OVERRIDES[_altChoiceKey] === _altChoiceDia;
+  if (none) ALT_OVERRIDES[_altChoiceKey] = _altChoiceDia; else delete ALT_OVERRIDES[_altChoiceKey];
+  saveAltOverrides();
+  // 上段と下段では時刻が違うので、変えたときは、その日の出勤・退勤の臨時変更は解除する
+  if (was !== none) _clearShukkinTaikinOverridesForDate(_altChoiceKey);
+  closeAltChoice();
+  _calRefreshAfterEdit();
+}
 function diaNumpadReset() {
   delete DIA_OVERRIDES[diaNumpadDateKey];
+  if (ALT_OVERRIDES[diaNumpadDateKey] !== undefined) { delete ALT_OVERRIDES[diaNumpadDateKey]; saveAltOverrides(); }
   delete SPECIAL_DAY_OVERRIDES[diaNumpadDateKey];
   // ダイヤを元に戻すので、同じ日の出勤・退勤の臨時変更も一緒に元に戻す
   _clearShukkinTaikinOverridesForDate(diaNumpadDateKey);
@@ -4962,8 +5053,13 @@ function diaNumpadOk() {
         _clearShukkinTaikinOverridesForDate(diaNumpadDateKey);
       }
       saveDiaOverrides();
+      const _altKey0 = diaNumpadDateKey;
       closeDiaNumpad();
+      // 平日で上段・下段がある番号（今は38）なら、「都跡あり／なし」の選択フォームを出す。無い番号なら選択は消す
+      const _altName = _altNameFor(val, _altKey0);
+      if (!_altName && ALT_OVERRIDES[_altKey0] !== undefined) { delete ALT_OVERRIDES[_altKey0]; saveAltOverrides(); }
       _calRefreshAfterEdit();
+      if (_altName) openAltChoice(_altKey0, val, _altName);
     } else {
       // dia モード（設定画面の基準ダイヤ番号）
       document.getElementById('set-dia').textContent = val;
@@ -5722,6 +5818,17 @@ setInterval(updateClock, 30000);
     </div>
   </div>
 </div>
+<!-- 都跡あり／なし選択 -->
+<div id="alt-choice-overlay" class="alert-overlay hidden" onclick="if (event.target === this) closeAltChoice()">
+  <div class="master-confirm-box">
+    <div class="master-confirm-title" id="alt-choice-title"></div>
+    <div class="master-confirm-sub" id="alt-choice-sub"></div>
+    <div class="master-confirm-btns">
+      <button class="master-confirm-ok" id="alt-choice-with" style="flex:1" onclick="altChoose(false)"></button>
+      <button class="master-confirm-ok" id="alt-choice-none" style="flex:1;background:linear-gradient(170deg,#ff5fc4,#ff21a8);border-color:#d4148a;border-bottom-color:#b30f74" onclick="altChoose(true)"></button>
+    </div>
+  </div>
+</div>
 <!-- パスワードテンキーオーバーレイ -->
 <div id="pw-numpad-overlay" class="numpad-overlay hidden">
   <div class="pw-numpad-box">
@@ -6018,7 +6125,7 @@ function installPWA() {
 <script>
 // ── PWA: Service Worker 登録 ──
 // ※バージョン日付は古い値を引き継がず、必ず編集する「当日」の日付に変更すること。日付が変わったら連番(NNN)は001にリセット。同日内の複数回編集は連番のみ加算。
-const APP_VERSION = '20261214-018';
+const APP_VERSION = '20261215-001';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js')
     .then(reg => {
