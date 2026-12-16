@@ -4652,7 +4652,7 @@ async function loadAppFromFile() {
       });
       const file = await fh.getFile();
       const text = await file.text();
-      _applyImport(text, file.name);
+      _confirmImport(text, file.name);
       return;
     } catch(err) {
       if (err.name === 'AbortError') return; // キャンセルは何もしない
@@ -4669,11 +4669,31 @@ async function loadAppFromFile() {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = function(ev) {
-      _applyImport(ev.target.result, file.name);
+      _confirmImport(ev.target.result, file.name);
     };
     reader.readAsText(file);
   };
   input.click();
+}
+
+// 読込前の確認。対象外・壊れたファイルは確認を出さず、_applyImport側のエラー表示に回す
+let _pendingImport = null;
+function _confirmImport(text, fname) {
+  let data = null;
+  try { data = JSON.parse(text); } catch(e) {}
+  if (!data || data.appId !== STORAGE_PREFIX) { _applyImport(text, fname); return; }
+  _pendingImport = { text, fname };
+  document.getElementById('load-filename').textContent = fname || '';
+  document.getElementById('load-modal').classList.remove('hidden');
+}
+function closeLoadModal() {
+  _pendingImport = null;
+  document.getElementById('load-modal').classList.add('hidden');
+}
+function confirmImport() {
+  const p = _pendingImport;
+  closeLoadModal();
+  if (p) _applyImport(p.text, p.fname);
 }
 
 function _applyImport(text, fname) {
@@ -5943,15 +5963,30 @@ setInterval(updateClock, 30000);
 
 <!-- 保存確認モーダル -->
 <div id="save-modal" class="alert-overlay hidden">
-  <div class="alert-box" style="padding:24px 20px 20px">
+  <div class="alert-box" style="width:280px">
     <div style="font-size:16px;font-weight:700;color:#2d5a47;margin-bottom:12px">💾 データを保存</div>
     <div style="font-size:13px;color:#555;line-height:1.7;margin-bottom:16px;text-align:left">
       <strong id="save-filename" style="word-break:break-all"></strong><br>
       「保存する」を押すと「ダウンロード」フォルダに保存されます。
     </div>
-    <div style="display:flex;gap:10px">
-      <button onclick="closeSaveModal()" style="flex:1;padding:13px;background:#eee;border:none;border-radius:12px;color:#666;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">キャンセル</button>
-      <button class="alert-ok" style="width:auto;flex:2" onclick="doExport()">保存する</button>
+    <div style="display:flex;gap:8px">
+      <button class="alert-ok" style="background:#9aa5a0" onclick="closeSaveModal()">キャンセル</button>
+      <button class="alert-ok" onclick="doExport()">保存する</button>
+    </div>
+  </div>
+</div>
+
+<!-- 読込確認モーダル -->
+<div id="load-modal" class="alert-overlay hidden">
+  <div class="alert-box" style="width:280px">
+    <div style="font-size:16px;font-weight:700;color:#2d5a47;margin-bottom:12px">📂 データを読込</div>
+    <div style="font-size:13px;color:#555;line-height:1.7;margin-bottom:16px;text-align:left">
+      <strong id="load-filename" style="word-break:break-all"></strong><br>
+      このファイルを読み込みます。今のデータは上書きされます。
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="alert-ok" style="background:#9aa5a0" onclick="closeLoadModal()">キャンセル</button>
+      <button class="alert-ok" onclick="confirmImport()">OK</button>
     </div>
   </div>
 </div>
@@ -6129,7 +6164,7 @@ function installPWA() {
 <script>
 // ── PWA: Service Worker 登録 ──
 // ※バージョン日付は古い値を引き継がず、必ず編集する「当日」の日付に変更すること。日付が変わったら連番(NNN)は001にリセット。同日内の複数回編集は連番のみ加算。
-const APP_VERSION = '20261215-003';
+const APP_VERSION = '20261216-001';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js')
     .then(reg => {
