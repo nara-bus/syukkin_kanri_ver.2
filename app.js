@@ -527,7 +527,7 @@ function buildShiftCard(shifts, isKyukyu, isYobi, isRinji, specialLabel, prevSch
     const taikinOverrideMin = TAIKIN_OVERRIDES[overrideKey];
     const isTaikinOverride = taikinOverrideMin !== undefined;
     const taikinTimeMin = isTaikinOverride ? taikinOverrideMin : timeToMin(sh.taikinTime);
-    const taikinColor = isTaikinOverride ? 'var(--c-tk-ov,#1a5fc0)' : '#2979ff';
+    const taikinColor = isTaikinOverride ? 'var(--c-tk-ov,#1a5fc0)' : 'var(--c-tk,#2979ff)';
     const taikinOverrideFlag = isTaikinOverride ? ' ✎' : '';
     const okiboMin      = workStartMin !== null ? workStartMin - wake   : null;
     const shusshaMin    = workStartMin !== null ? workStartMin - leave  : null;
