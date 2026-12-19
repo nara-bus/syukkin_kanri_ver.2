@@ -824,7 +824,7 @@ function renderCalendarTab() {
       .cal-cell.cal-cell-pressed { transform: translateY(4px) scale(0.97); box-shadow: inset 0 3px 6px rgba(50,90,70,0.32), inset 0 1px 3px rgba(0,0,0,0.16); border-bottom-width: 1px; transition: transform 0.05s ease, box-shadow 0.05s ease; }
       .cal-cell-empty { background:transparent; box-shadow:none; border:none; }
       .cal-cell.doy { background:#dcecfa; }
-      .cal-cell.nch { background:#fff4f4; }
+      .cal-cell.nch { background:#fadede; }
       .cal-cell-today { border-color:#cc80ff; border-bottom-color:#cc80ff; box-shadow:inset 0 0 0 1.5px #cc80ff; }
       .cal-cell-date { font-size:clamp(12px, 4vw, 16px); font-weight:700; color:#666; display:flex; align-items:center; justify-content:space-between; flex-wrap:nowrap; gap:2px; overflow:hidden; }
       .cal-cell-type-badge { font-size:clamp(7px, 2.2vw, 9px); font-weight:700; padding:clamp(0px,0.3vw,1px) clamp(2px,1vw,4px); border-radius:99px; white-space:nowrap; }
