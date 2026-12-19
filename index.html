@@ -82,13 +82,6 @@
   html.is-zoomed #cal-panel-next { visibility: hidden; }           /* 拡大中は月スワイプ無効なので前後の月は描かない */
   html.is-zoomed .cal-cell { transition: none !important; }
   html.is-zoomed .cal-slider-track { will-change: auto; }          /* 拡大時のぼやけ・メモリ消費を避ける */
-  .header-time {
-    font-size: 20px;
-    font-weight: 800;
-    color: #2d6e52;
-    letter-spacing: 0.05em;
-    line-height: 1;
-  }
   .tab-bar {
     flex: 0 0 auto;
     display: flex;
@@ -475,7 +468,6 @@
     box-shadow: inset 0 2px 5px rgba(40,100,70,0.13), 0 1px 0 rgba(255,255,255,0.8);
   }
   .settings-input:focus { outline: none; border-color: #3d9e6e; box-shadow: 0 0 0 2px rgba(61,158,110,0.25); }
-  .settings-input-hm { width: 54px; font-size: 15px; }
   .settings-input-date {
     background: linear-gradient(170deg, #e8f5ee 0%, #d4ede0 100%);
     border: 1px solid rgba(80,160,120,0.45);
@@ -509,8 +501,6 @@
   }
   .hm-input:focus { outline: none; border-color: #3d9e6e; box-shadow: 0 0 0 2px rgba(61,158,110,0.25); }
   .hm-unit { font-size: 12px; color: #80aa92; white-space: nowrap; }
-  .unit-label { font-size: 12px; color: #80aa92; margin-left: 4px; white-space: nowrap; }
-  .input-unit-wrap { display: flex; align-items: center; }
   .toggle-wrap { position: relative; display: inline-block; width: 50px; height: 28px; }
   .toggle-wrap input { opacity: 0; width: 0; height: 0; }
   .toggle-slider {
@@ -550,25 +540,10 @@
     box-shadow: inset 0 2px 6px rgba(0,0,0,0.18), 0 1px 0 #1a5035;
     transform: translateY(3px);
   }
-  .apply-btn {
-    background: linear-gradient(170deg, #fffae8 0%, #f5edcc 60%, #ede0b0 100%);
-    color: #c0185a;
-    border: 1px solid #e0d4a0;
-    border-bottom: 4px solid #c8b878;
-    box-shadow: 0 4px 0 #c8b878, 0 6px 14px rgba(160,130,40,0.25), inset 0 1px 0 rgba(255,255,255,0.6);
-    text-shadow: none;
-  }
-  .apply-btn:active {
-    box-shadow: inset 0 2px 6px rgba(0,0,0,0.12), 0 1px 0 #c8b878;
-  }
   @keyframes applyBtnGlow {
     0%   { box-shadow: 0 4px 0 #5449c4, 0 0  0px rgba(140,120,255,0.0); transform: scale(1); }
     50%  { box-shadow: 0 4px 0 #5449c4, 0 0 18px rgba(140,120,255,0.9), 0 0 36px rgba(120,100,255,0.45); transform: scale(1.025); }
     100% { box-shadow: 0 4px 0 #5449c4, 0 0  0px rgba(140,120,255,0.0); transform: scale(1); }
-  }
-  .apply-btn.dirty {
-    animation: applyBtnGlow 1.4s ease-in-out infinite;
-    border-color: rgba(192,24,90,0.45);
   }
   .save-msg {
     text-align: center;
@@ -931,12 +906,6 @@
   }
   .master-reset-confirm-delete:active { border-bottom-width: 1px; transform: translateY(2px); }
 
-  /* ===== パスワードテンキー ===== */
-  .pw-overlay {
-    position: fixed; inset: 0; z-index: 9000;
-    background: rgba(0,0,0,0.55); backdrop-filter: blur(4px);
-    display: flex; align-items: center; justify-content: center;
-  }
 
   .master-confirm-box {
     background: #fff; border-radius: 20px;
@@ -1118,15 +1087,11 @@
     box-shadow: 0 2px 0 rgba(40,110,70,0.18), inset 0 1px 0 rgba(255,255,255,0.8);
     font-size: 20px; font-weight: 800; color: #2d5a47; line-height: 1;
   }
-  @keyframes ich-num-glow {
-    0%, 100% { box-shadow: 0 2px 0 rgba(160,110,0,0.22), inset 0 1px 0 rgba(255,255,255,0.4), 0 0 6px rgba(240,180,0,0.3); }
-    50%       { box-shadow: 0 2px 0 rgba(160,110,0,0.22), inset 0 1px 0 rgba(255,255,255,0.4), 0 0 16px rgba(240,180,0,0.75), 0 0 28px rgba(240,180,0,0.35); }
-  }
   .ich-card-today .ich-card-num {
     background: linear-gradient(170deg, #f5c500 0%, #e8a800 100%);
     border-color: rgba(180,130,0,0.35);
     color: #fff;
-    animation: ich-num-glow 2.4s ease-in-out infinite;
+    box-shadow: 0 2px 0 rgba(160,110,0,0.22), inset 0 1px 0 rgba(255,255,255,0.4), 0 0 16px rgba(240,180,0,0.75), 0 0 28px rgba(240,180,0,0.35);
   }
   .ich-card-num-sub { font-size: 9px; font-weight: 700; margin-top: 1px; color: #5a8a70; }
   .ich-card-today .ich-card-num-sub { color: rgba(255,255,255,0.85); }
@@ -1208,14 +1173,6 @@
     color: #3a6e50; letter-spacing: 0.15em;
   }
 
-  /* 時刻グリッド */
-  .ich-time-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1px;
-    background: rgba(100,180,140,0.12);
-    padding: 1px;
-  }
   .ich-time-cell {
     background: rgba(255,252,240,0.98);
     padding: 4px 6px;
@@ -1454,7 +1411,6 @@
   html:where([data-theme="dark"]) .header { background: rgba(9,27,35,0.94); border-bottom: 1px solid rgba(80,151,160,0.2) }
   html:where([data-theme="dark"]) .header-label { color: #a3d2d7 }
   html:where([data-theme="dark"]) .header-date { color: #a3d2d7 }
-  html:where([data-theme="dark"]) .header-time { color: #bbe2e6 }
   html:where([data-theme="dark"]) .tab-bar { background: rgba(9,27,35,0.94); border: 1px solid rgba(80,151,160,0.2); box-shadow: 0 2px 12px rgba(60,114,120,0.1), inset 0 1px 0 rgba(255,255,255,0.06) }
   html:where([data-theme="dark"]) .tab-btn { color: rgba(185,221,225,0.55) }
   html:where([data-theme="dark"]) .tab-btn.active { color: #c4eaee }
@@ -1479,6 +1435,7 @@
   html:where([data-theme="dark"]) .shift-label { color: #a4d3d8 }
   html:where([data-theme="dark"]) .shukkin-btn { background: linear-gradient(170deg, #0e2b37 0%, #0a212a 100%); box-shadow: 0 2px 0 rgba(0,0,0,0.224), 0 3px 6px rgba(0,0,0,0.112), inset 0 1px 0 rgba(255,255,255,0.08) }
   html:where([data-theme="dark"]) .shukkin-btn.override { background: linear-gradient(170deg, #641d30 0%, #601c32 100%); border-bottom: 3px solid rgba(163,41,71,0.4); box-shadow: 0 2px 0 rgba(0,0,0,0.252), 0 3px 6px rgba(0,0,0,0.112), inset 0 1px 0 rgba(255,255,255,0.08) }
+  html:where([data-theme="dark"]) .shukkin-btn:not(.override) { background: linear-gradient(170deg, #0e2d3a 0%, #091d25 100%); border: 1px solid #386a74; border-bottom: 3px solid #3d737e; box-shadow: 0 2px 0 rgba(0,0,0,0.6), 0 3px 6px rgba(0,0,0,0.14), inset 0 1px 0 rgba(255,255,255,0.08) }
   html:where([data-theme="dark"]) .shukkin-btn:active { box-shadow: inset 0 2px 4px rgba(0,0,0,0.168), 0 1px 0 rgba(0,0,0,0.252) }
   html:where([data-theme="dark"]) .rosen-label { color: #a4d3d8 }
   html:where([data-theme="dark"]) .rosen-val { color: #ace1e7 }
@@ -1506,14 +1463,11 @@
   html:where([data-theme="dark"]) .hm-input { background: linear-gradient(170deg, #0d2833 0%, #0a1f27 100%); border: 1px solid rgba(80,151,160,0.45); border-bottom: 2px solid rgba(64,131,140,0.5); color: #c5e3e6; box-shadow: inset 0 2px 5px rgba(0,0,0,0.182), 0 1px 0 rgba(255,255,255,0.08) }
   html:where([data-theme="dark"]) .hm-input:focus { border-color: #3d939e; box-shadow: 0 0 0 2px rgba(61,148,158,0.25) }
   html:where([data-theme="dark"]) .hm-unit { color: #8cc7ce }
-  html:where([data-theme="dark"]) .unit-label { color: #8cc7ce }
   html:where([data-theme="dark"]) .toggle-slider { background: rgba(9,27,35,0.35); border: 1px solid rgba(100,171,180,0.3) }
-  html:where([data-theme="dark"]) .toggle-slider:before { background: linear-gradient(170deg, #103341 0%, #0d2935 100%); box-shadow: 0 2px 6px rgba(0,0,0,0.392), 0 1px 2px rgba(0,0,0,0.21) }
+  html:where([data-theme="dark"]) .toggle-slider:before { background: linear-gradient(170deg, #ffffff 0%, #f0f0f0 100%); box-shadow: 0 2px 6px rgba(0,0,0,0.392), 0 1px 2px rgba(0,0,0,0.21) }
   html:where([data-theme="dark"]) .toggle-wrap input:checked + .toggle-slider { background: #35747b; border-color: #3d939e }
   html:where([data-theme="dark"]) .save-btn { background: linear-gradient(170deg, #408991 0%, #35747b 60%, #29646b 100%); color: #ffffff; border: 1px solid #348c98; border-bottom: 4px solid #318f9b; box-shadow: 0 4px 0 rgba(0,0,0,0.6), 0 6px 14px rgba(40,112,120,0.3), inset 0 1px 0 rgba(255,255,255,0.025); text-shadow: 0 1px 2px rgba(0,0,0,0.28) }
   html:where([data-theme="dark"]) .save-btn:active { box-shadow: inset 0 2px 6px rgba(0,0,0,0.252), 0 1px 0 rgba(0,0,0,0.6) }
-  html:where([data-theme="dark"]) .apply-btn { background: linear-gradient(170deg, #0e2c38 0%, #0a1f27 60%, #091b23 100%); color: #e999b9; border: 1px solid #396b76; border-bottom: 4px solid #3e7580; box-shadow: 0 4px 0 rgba(0,0,0,0.6), 0 6px 14px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06) }
-  html:where([data-theme="dark"]) .apply-btn:active { box-shadow: inset 0 2px 6px rgba(0,0,0,0.168), 0 1px 0 rgba(0,0,0,0.6) }
   html:where([data-theme="dark"]) .save-msg { color: #ace1e7 }
   html:where([data-theme="dark"]) .today-dia-display { color: #98cdd3; background: rgba(53,116,123,0.08); border: 1px solid rgba(61,147,158,0.2) }
   html:where([data-theme="dark"]) .today-dia-display strong { color: #ace1e7 }
@@ -1639,7 +1593,6 @@
   html:where([data-theme="dark"]) .ich-dow-block.nch .ich-dow-today-mark { background: #c43b3b }
   html:where([data-theme="dark"]) .ich-dow-kyukyu { color: #e18080 }
   html:where([data-theme="dark"]) .ich-dow-yobi { color: #b9dde1 }
-  html:where([data-theme="dark"]) .ich-time-grid { background: rgba(77,140,147,0.12) }
   html:where([data-theme="dark"]) .ich-time-cell { background: rgba(15,46,59,0.98) }
   html:where([data-theme="dark"]) .ich-time-cell-lbl { color: #90adb0 }
   html:where([data-theme="dark"]) .ich-time-cell-val { color: #cbe6e9 }
@@ -1658,7 +1611,6 @@
   html:where([data-theme="dark"]) .cal-cell.cal-cell-pressed { box-shadow: inset 0 3px 6px rgba(0,0,0,0.448), inset 0 1px 3px rgba(0,0,0,0.224) }
   html:where([data-theme="dark"]) .cal-cell.doy { background:#1b3f5d }
   html:where([data-theme="dark"]) .cal-cell.nch { background:#5e1b1b }
-  html:where([data-theme="dark"]) .cal-cell-today { border-color:#6a3091; border-bottom-color:#6a3091; box-shadow:inset 0 0 0 1.5px rgba(0,0,0,0.6) }
   html:where([data-theme="dark"]) .cal-cell-date { color:#bccacd }
   html:where([data-theme="dark"]) .cal-cell-dia { color:#b5e2e7 }
   html:where([data-theme="dark"]) .cal-cell-time { color:#c5d2d4 }
@@ -1666,7 +1618,6 @@
   html:where([data-theme="dark"]) .cal-cell-time-sep { color:#aaaaaa }
   html:where([data-theme="dark"]) .cal-tag-kyukyu { color:#dc9393 }
   html:where([data-theme="dark"]) .cal-tag-yobi { color:#b5e2e7 }
-  html:where([data-theme="dark"]) .cal-tag-rinji { color:#d7a8a8 }
   html:where([data-theme="dark"]) .cal-day-card-box { background:#103341; box-shadow:0 10px 40px rgba(0,0,0,0.35) }
   html:where([data-theme="dark"]) .cal-day-card-nav-btn:not(:where(#memo-box *, #unkou-box *)) { color:#b7e7f0; background: linear-gradient(170deg, #0e2c38 0%, #0a1f27 60%, #091b23 100%); border: 1px solid #396b76; box-shadow: 0 4px 0 rgba(0,0,0,0.6), 0 6px 10px rgba(0,0,0,0.35) }
   html:where([data-theme="dark"]) .cal-day-card-nav-btn.back:not(:where(#memo-box *, #unkou-box *)) { color:#e999b9 }
@@ -1705,7 +1656,7 @@
   html:where([data-theme="dark"]) .cal-cell-empty { background: transparent; border: none; box-shadow: none; }
   html:where([data-theme="dark"]) .cal-cell.doy { background: linear-gradient(170deg,#112d57,#0b1f40); border-color: rgba(74,130,224,0.6); border-bottom-color: rgba(60,105,190,0.8); }
   html:where([data-theme="dark"]) .cal-cell.nch { background: linear-gradient(170deg,#352e38,#2b272f); border-color: rgba(210,95,115,0.7); border-bottom-color: rgba(185,70,95,0.85); }
-  html:where([data-theme="dark"]) .cal-cell-today { border-color:#cc80ff; border-bottom-color:#cc80ff; box-shadow: inset 0 0 0 1.5px #cc80ff; }
+  html:where([data-theme="dark"]) .cal-cell-today { border-color:#ffd814; border-bottom-color:#ffd814; box-shadow: inset 0 0 0 1.5px #ffd814, inset 0 0 9px rgba(255,216,20,0.38), 0 0 11px rgba(255,216,20,0.78), 0 0 21px rgba(255,216,20,0.32); }
   html:where([data-theme="dark"]) .cal-cell-date { color:#e6f4f4; }
   html:where([data-theme="dark"]) .cal-cell-dia:not(.cal-ov) { color:#4fe6d6; }
   html:where([data-theme="dark"]) .cal-cell-time:not(.cal-ov), html:where([data-theme="dark"]) .cal-cell-time-row { color:#d5e8ea; }
@@ -2250,12 +2201,6 @@ function minToTime(min) {
   return (nextDay ? '翌' : '') + hh + ':' + mm;
 }
 
-// オフセットを適用した時刻を返す（分を加減算）
-function calcTime(baseTime, offsetMin) {
-  const base = timeToMin(baseTime);
-  if (base === null) return null;
-  return base + offsetMin;
-}
 
 // 分数の差分を "H:MM" の時間表示に変換（前後シフトとの間隔表示用）
 function minToDuration(min) {
@@ -2641,7 +2586,6 @@ function renderCalendarTab() {
       .cal-cell-tag { font-size:11px; font-weight:700; margin-top:6px; text-align:center; white-space:nowrap; }
       .cal-tag-kyukyu { color:#cc3333; font-weight:700; font-size:12px; }
       .cal-tag-yobi { color:#2d7a50; font-size:12px; }
-      .cal-tag-rinji { color:#a04040; font-size:11px; font-weight:800; margin-top:4px; }
       .cal-tag-special { color:#ff21a8; font-size:12px; }
       .cal-tag-nenkyu { color:#ff21a8; font-size:12px; }
       .cal-cell[onclick] { cursor:pointer; }
@@ -2700,14 +2644,6 @@ function renderCalendarTab() {
       #memo-overlay.hidden { display:none; }
       #memo-box { background:#fff; border-radius:16px; max-width:560px; width:calc(100% - 28px); max-height:80vh; overflow-y:auto; padding:18px 16px 16px; box-shadow:0 10px 40px rgba(0,0,0,0.3); }
       .memo-title { font-size:18px; font-weight:700; text-align:center; margin-bottom:12px; color:#333; }
-      .memo-list { list-style:none; margin:0 0 12px; padding:0; }
-      .memo-item { display:flex; align-items:center; gap:8px; padding:8px 4px; border-bottom:1px solid #ccc; }
-      .memo-item-editing { background:#fff3e8; }
-      .memo-text { flex:1; font-size:18px; color:#333; word-break:break-all; white-space:pre-wrap; }
-      .memo-btns { display:flex; flex-direction:row; gap:6px; flex-shrink:0; }
-      .memo-edit { border:none; background:#e6efff; color:#1a5caa; border-radius:8px; padding:6px 8px; font-size:13px; font-weight:700; cursor:pointer; }
-      .memo-del { border:none; background:#fde2e2; color:#cc3333; border-radius:8px; padding:6px 8px; font-size:13px; font-weight:700; cursor:pointer; }
-      .memo-empty { text-align:center; color:#999; font-size:13px; padding:10px 0 14px; }
       .memo-editing { font-size:12px; font-weight:700; color:#e65100; margin-bottom:4px; }
       .memo-input-row { display:flex; flex-direction:column; gap:8px; }
       #memo-input, #memo-desc { width:100%; box-sizing:border-box; padding:10px; border:1px solid #ccc; border-radius:10px; font-size:18px; font-family:inherit; resize:none; }
@@ -2749,11 +2685,7 @@ function renderCalendarTab() {
       #memo-confirm .master-confirm-btns { justify-content:center; gap:12px; }
       #memo-confirm .master-confirm-ok, #memo-confirm .master-confirm-cancel { flex:0 0 auto; padding:9px 18px; font-size:14px; }
       .tt-ad-auto { border-left:none; cursor:default; }
-      .tt-band.k-work, .tt-ad-auto.k-work, .wk-chip-auto.k-work { background:#959ed4; color:#fff; }
-      .tt-band.k-sp, .tt-ad-auto.k-sp, .wk-chip-auto.k-sp { background:#ef968c; color:#3a0d0d; }
-      .tt-band.k-nenkyu, .tt-ad-auto.k-nenkyu, .wk-chip-auto.k-nenkyu { background:#d8877f; color:#3a0d0d; }
       .tt-band.k-kyu, .tt-ad-auto.k-kyu, .wk-chip-auto.k-kyu { background:#e4573b; color:#fff; }
-      .tt-band.k-yobi, .tt-ad-auto.k-yobi, .wk-chip-auto.k-yobi { background:#ef8a3c; color:#fff; }
       .cal-day-card-btnrow .memo-viewbtn { grid-column:1; justify-self:start; }
       #wk-wrap { display:flex; flex-direction:column; flex:1 1 auto; min-height:0; touch-action:pan-y; }
       .wk-row { display:grid; grid-template-columns:48px repeat(7, 1fr); flex:0 0 auto; }
@@ -4381,13 +4313,6 @@ function saveMasterOverrides() {
 // MASTER_OVERRIDES['teire_N'] = true → ダイヤNに手入バッジ
 //                              = false → 手入バッジ消去（元々手入のダイヤも含む）
 
-// ダイヤの実効typeを返す（手入フラグを考慮）
-function getEffectiveDiaType(dia, baseType) {
-  const key = 'teire_' + dia;
-  if (MASTER_OVERRIDES[key] === true)  return '手入';
-  if (MASTER_OVERRIDES[key] === false) return (baseType === '手入' ? '' : baseType);
-  return baseType; // フラグなし→元のtype
-}
 
 // フィールド定義（applyMasterOverrides より前に必要）
 const _MASTER_FIELDS = [
@@ -4534,11 +4459,6 @@ function _refreshMasterDowBtns() {
 
 // フィールド定義（中間ダイヤは前半・後半あり）
 
-function _getSourceRow() {
-  const entry = ICHIRAN_DATA.find(r => r.dia === _mDia);
-  if (!entry) return null;
-  return entry[_mDow] || null;
-}
 
 // 編集中の「中間ダイヤとして扱うか」フラグ（スイッチ状態）
 let _mIsMiddle = false;
@@ -6470,7 +6390,7 @@ function installPWA() {
 <script>
 // ── PWA: Service Worker 登録 ──
 // ※バージョン日付は古い値を引き継がず、必ず編集する「当日」の日付に変更すること。日付が変わったら連番(NNN)は001にリセット。同日内の複数回編集は連番のみ加算。
-const APP_VERSION = '20261219-001';
+const APP_VERSION = '20261219-009';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js')
     .then(reg => {
