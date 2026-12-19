@@ -1424,6 +1424,308 @@
     }
   }
 </style>
+<script>
+// ☀/🌙 テーマ切替（既定は☀。選択は端末に保存）
+(function(){
+  var K='shukkin-theme';
+  try{ if(localStorage.getItem(K)==='dark') document.documentElement.setAttribute('data-theme','dark'); }catch(e){}
+  window.toggleTheme=function(){
+    var h=document.documentElement, dark=h.getAttribute('data-theme')!=='dark';
+    if(dark) h.setAttribute('data-theme','dark'); else h.removeAttribute('data-theme');
+    try{ localStorage.setItem(K, dark?'dark':'light'); }catch(e){}
+    syncThemeUI();
+  };
+  function syncThemeUI(){
+    var dark=document.documentElement.getAttribute('data-theme')==='dark';
+    var b=document.getElementById('btn-theme'); if(b) b.textContent=dark?'🌙':'☀\uFE0F';
+    var m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content',dark?'#06141c':'#3d9e6e');
+  }
+  document.addEventListener('DOMContentLoaded',syncThemeUI);
+})();
+</script>
+<style id="dark-theme">
+.hdr-btn-theme { font-size: 17px; background: linear-gradient(170deg, #fffae8 0%, #f5edcc 60%, #ede0b0 100%); border: 1px solid #e0d4a0; box-shadow: 0 4px 0 #c8b878, 0 6px 10px rgba(160,130,40,0.25) }
+.hdr-btn-theme:active { box-shadow: 0 1px 0 #c8b878, inset 0 2px 4px rgba(0,0,0,0.12) }
+@media screen {
+  html:where([data-theme="dark"]) .hdr-btn-theme { border: 1px solid #396b76; box-shadow: 0 4px 0 rgba(0,0,0,0.6), 0 6px 10px rgba(0,0,0,0.35) }
+  html:where([data-theme="dark"]) .hdr-btn-theme:active { box-shadow: 0 1px 0 rgba(0,0,0,0.6), inset 0 2px 4px rgba(0,0,0,0.168) }
+  html:where([data-theme="dark"]) { --c-ws-ov: #dc9dae; --c-tk-ov: #99bae9; --c-shift-time: #e7eced; --c-dow-sun: #dc9393; --c-dow-sat: #a3c3ea; --c-dow-wk: #bccacd; --c-dia-from: #b5e2e7; --c-cfm-sub: #c5d2d4; --c-mid-bg: #0a2029; --c-mid-fg: #b5e2e7; --c-te-bg: #0a1e27; --c-te-fg: #f0dbb9; --c-oth-bg: #0d2833; --c-oth-fg: #c5d2d4; --c-kyu-ich: #e18080; --c-yobi-ich: #b9dde1; --c-sd-off: rgba(255,255,255,0.05); --c-sd-doy: #a3beea; --c-sd-nch: #e69393; --c-sd-bd: rgba(100,171,180,0.15); --c-sel-fg: #c5e3e6; --c-sel-bg: linear-gradient(170deg,#0d2833,#0a1f27); --c-sel-bd: rgba(80,151,160,0.45); --c-sel-bd2: rgba(64,131,140,0.5); --c-add-fg: #bbe2e6; --c-rst-bd: rgba(100,171,180,0.3); --c-rst-fg: #8cc7ce; --c-zen-bg: linear-gradient(170deg,#408991,#35747b); --c-zen-bd: #348c98; --c-zen-bd2: #318f9b; --c-chu-bg: linear-gradient(170deg,#191445,#1b173a); --c-chu-bd2: #3e329a; --c-rj-bg: linear-gradient(170deg,#3e1714,#b24840); --c-rj-bd: #9e352e; --c-rj-bd2: #a0342c; --c-nk-bg: linear-gradient(170deg,#421330,#3f122e); --c-nk-bd2: #bc107a; --c-alt-bg: linear-gradient(170deg,#091b23,#df8738); --c-modal-ttl: #c5e3e6; --c-modal-txt: #c5d2d4; --c-cancel-bg: #091b23; --c-hint: #a8bbbf; --c-xl-ttl: #bbe2e6; --c-xl-tilde: #94cbd1 }
+  html:where([data-theme="dark"]) body { background: linear-gradient(160deg, #091b23 0%, #0c242e 50%, #091b23 100%); color: #c5e3e6 }
+  html:where([data-theme="dark"]) .header { background: rgba(9,27,35,0.94); border-bottom: 1px solid rgba(80,151,160,0.2) }
+  html:where([data-theme="dark"]) .header-label { color: #a3d2d7 }
+  html:where([data-theme="dark"]) .header-date { color: #a3d2d7 }
+  html:where([data-theme="dark"]) .header-time { color: #bbe2e6 }
+  html:where([data-theme="dark"]) .tab-bar { background: rgba(9,27,35,0.94); border: 1px solid rgba(80,151,160,0.2); box-shadow: 0 2px 12px rgba(60,114,120,0.1), inset 0 1px 0 rgba(255,255,255,0.06) }
+  html:where([data-theme="dark"]) .tab-btn { color: rgba(185,221,225,0.55) }
+  html:where([data-theme="dark"]) .tab-btn.active { color: #c4eaee }
+  html:where([data-theme="dark"]) .tab-btn.active .tab-label { border-bottom: 3px solid #328e9a }
+  html:where([data-theme="dark"]) .section-label { color: #98cdd3 }
+  html:where([data-theme="dark"]) .dia-tag { color: #bbe2e6; background: linear-gradient(170deg, #0d2833 0%, #091d24 100%); border: 1px solid rgba(61,133,143,0.45); border-bottom: 3px solid rgba(54,138,150,0.5); box-shadow: 0 2px 0 rgba(0,0,0,0.308), 0 3px 6px rgba(0,0,0,0.14), inset 0 1px 0 rgba(255,255,255,0.075) }
+  html:where([data-theme="dark"]) .dia-tag:active { box-shadow: inset 0 2px 4px rgba(0,0,0,0.168), 0 1px 0 rgba(0,0,0,0.28) }
+  html:where([data-theme="dark"]) .dia-override { color: #e3a8b7; background: linear-gradient(170deg, #641d30 0%, #601c32 100%); border-bottom-color: rgba(163,41,71,0.4); box-shadow: 0 2px 0 rgba(0,0,0,0.252), 0 3px 6px rgba(0,0,0,0.112), inset 0 1px 0 rgba(255,255,255,0.075) }
+  html:where([data-theme="dark"]) .kyukyu-ng-btn { border-bottom: 3px solid rgba(102,102,102,0.4); background: linear-gradient(170deg, #0e2c38 0%, #0a2029 100%); box-shadow: 0 2px 0 rgba(0,0,0,0.252), 0 3px 6px rgba(0,0,0,0.112), inset 0 1px 0 rgba(255,255,255,0.075) }
+  html:where([data-theme="dark"]) .kyukyu-ng-btn:active { box-shadow: inset 0 2px 4px rgba(0,0,0,0.168), 0 1px 0 rgba(0,0,0,0.28) }
+  html:where([data-theme="dark"]) .kyukyu-ng-btn.on { color: #e3a8a8; background: linear-gradient(170deg, #631d1d 0%, #5d1b1b 100%); border-bottom-color: rgba(172,32,32,0.5); box-shadow: 0 2px 0 rgba(0,0,0,0.308), 0 3px 6px rgba(0,0,0,0.14), inset 0 1px 0 rgba(255,255,255,0.075) }
+  html:where([data-theme="dark"]) .dia-numpad-box { background: linear-gradient(170deg, #0f2f3b 0%, #0d2934 100%); box-shadow: 0 10px 40px rgba(0,0,0,0.308), inset 0 1px 0 rgba(255,255,255,0.09); border: 1px solid rgba(102,102,102,0.08) }
+  html:where([data-theme="dark"]) .dia-numpad-title { color: #cfdadc }
+  html:where([data-theme="dark"]) .dia-numpad-date { color: #a8bbbf }
+  html:where([data-theme="dark"]) .dia-numpad-display { background: #103341; color: #d9dfe9; border: 1px solid #376872; box-shadow: inset 0 2px 6px rgba(0,0,0,0.112) }
+  html:where([data-theme="dark"]) .dia-numpad-reset { color: #b2c3c6 }
+  html:where([data-theme="dark"]) .dia-numpad-hint { color: #a8bbbf }
+  html:where([data-theme="dark"]) .shift-card { background: linear-gradient(170deg, #103341 0%, rgba(15,46,58,0.98) 100%); border: 1px solid rgba(100,171,180,0.22); border-bottom: 2px solid rgba(80,142,150,0.28); box-shadow: 0 3px 0 rgba(90,144,150,0.18), 0 5px 12px rgba(60,114,120,0.08), inset 0 1px 0 rgba(255,255,255,0.09) }
+  html:where([data-theme="dark"]) .shift-sublabel { color: #98cdd3 }
+  html:where([data-theme="dark"]) .alt-badge { background: #0a2029; color: #b5e2e7 }
+  html:where([data-theme="dark"]) .shift-row { border-bottom: 1px solid rgba(100,171,180,0.15) }
+  html:where([data-theme="dark"]) .shift-label { color: #a4d3d8 }
+  html:where([data-theme="dark"]) .shukkin-btn { background: linear-gradient(170deg, #0e2b37 0%, #0a212a 100%); box-shadow: 0 2px 0 rgba(0,0,0,0.224), 0 3px 6px rgba(0,0,0,0.112), inset 0 1px 0 rgba(255,255,255,0.08) }
+  html:where([data-theme="dark"]) .shukkin-btn.override { background: linear-gradient(170deg, #641d30 0%, #601c32 100%); border-bottom: 3px solid rgba(163,41,71,0.4); box-shadow: 0 2px 0 rgba(0,0,0,0.252), 0 3px 6px rgba(0,0,0,0.112), inset 0 1px 0 rgba(255,255,255,0.08) }
+  html:where([data-theme="dark"]) .shukkin-btn:active { box-shadow: inset 0 2px 4px rgba(0,0,0,0.168), 0 1px 0 rgba(0,0,0,0.252) }
+  html:where([data-theme="dark"]) .rosen-label { color: #a4d3d8 }
+  html:where([data-theme="dark"]) .rosen-val { color: #ace1e7 }
+  html:where([data-theme="dark"]) .kyukyu-card { background: rgba(15,46,59,0.95); border: 1px solid rgba(100,171,180,0.2) }
+  html:where([data-theme="dark"]) .kyukyu-text { color: #e03050 }
+  html:where([data-theme="dark"]) .yobi-text { color: #b5e2e7 }
+  html:where([data-theme="dark"]) .footer { color: #98cdd3; background: rgba(9,27,35,0.6) }
+  html:where([data-theme="dark"]) .settings-section { background: linear-gradient(170deg, #0f303d 0%, rgba(14,45,57,0.97) 100%); border: 1px solid rgba(100,171,180,0.28); border-bottom: 3px solid rgba(80,142,150,0.38); box-shadow: 0 4px 0 rgba(90,144,150,0.22), 0 6px 18px rgba(60,114,120,0.11), inset 0 1px 0 rgba(255,255,255,0.09) }
+  html:where([data-theme="dark"]) .settings-title { background: linear-gradient(135deg, #3f757b 0%, #34666b 100%); box-shadow: 0 2px 6px rgba(40,112,120,0.18), inset 0 1px 0 rgba(255,255,255,0.025); text-shadow: 0 1px 2px rgba(0,0,0,0.252) }
+  html:where([data-theme="dark"]) .settings-row { border-bottom: 1px solid rgba(100,171,180,0.18) }
+  html:where([data-theme="dark"]) .ichiran-mode-btn-on { background: linear-gradient(170deg, #3d949e 0%, #32737a 100%); color: #ffffff; border: 1px solid rgba(48,143,156,0.5); border-bottom: 4px solid rgba(47,144,157,0.6); box-shadow: 0 3px 0 rgba(0,0,0,0.49), 0 4px 10px rgba(40,121,130,0.2), inset 0 1px 0 rgba(255,255,255,0.03); text-shadow: 0 1px 2px rgba(0,0,0,0.28) }
+  html:where([data-theme="dark"]) .ichiran-mode-btn-on:active { box-shadow: inset 0 2px 5px rgba(0,0,0,0.252), 0 1px 0 rgba(0,0,0,0.35) }
+  html:where([data-theme="dark"]) .ichiran-mode-btn-off { background: linear-gradient(170deg, #091b23 0%, #091b23 100%); color: #a0d1d6; border: 1px solid rgba(100,135,140,0.35); border-bottom: 4px solid rgba(86,114,118,0.4); box-shadow: 0 3px 0 rgba(80,107,110,0.28), 0 4px 10px rgba(80,107,110,0.12), inset 0 1px 0 rgba(255,255,255,0.05); text-shadow: 0 1px 1px rgba(255,255,255,0.05) }
+  html:where([data-theme="dark"]) .ichiran-mode-btn-off:active { box-shadow: inset 0 2px 5px rgba(0,0,0,0.196), 0 1px 0 rgba(80,107,110,0.2) }
+  html:where([data-theme="dark"]) .item-mode-btn-on { background: linear-gradient(170deg, #3d949e 0%, #32737a 100%); color: #ffffff; border: 1px solid rgba(48,143,156,0.5); border-bottom: 3px solid rgba(47,144,157,0.6); box-shadow: 0 2px 0 rgba(0,0,0,0.448), 0 3px 8px rgba(40,121,130,0.18), inset 0 1px 0 rgba(255,255,255,0.028); text-shadow: 0 1px 2px rgba(0,0,0,0.252) }
+  html:where([data-theme="dark"]) .item-mode-btn-on:active { box-shadow: inset 0 2px 4px rgba(0,0,0,0.224), 0 1px 0 rgba(0,0,0,0.308) }
+  html:where([data-theme="dark"]) .item-mode-btn-off { background: linear-gradient(170deg, #091b23 0%, #091b23 100%); color: #a0d1d6; border: 1px solid rgba(100,135,140,0.35); border-bottom: 3px solid rgba(86,114,118,0.4); box-shadow: 0 2px 0 rgba(80,107,110,0.25), 0 3px 8px rgba(80,107,110,0.1), inset 0 1px 0 rgba(255,255,255,0.048); text-shadow: 0 1px 1px rgba(255,255,255,0.05) }
+  html:where([data-theme="dark"]) .item-mode-btn-off:active { box-shadow: inset 0 2px 4px rgba(0,0,0,0.168), 0 1px 0 rgba(80,107,110,0.18) }
+  html:where([data-theme="dark"]) .settings-row-label { color: #b9dde1 }
+  html:where([data-theme="dark"]) .settings-row-sub { color: #8cc7ce }
+  html:where([data-theme="dark"]) .settings-input { background: linear-gradient(170deg, #0d2833 0%, #0a1f27 100%); border: 1px solid rgba(80,151,160,0.45); border-bottom: 2px solid rgba(64,131,140,0.5); color: #c5e3e6; box-shadow: inset 0 2px 5px rgba(0,0,0,0.182), 0 1px 0 rgba(255,255,255,0.08) }
+  html:where([data-theme="dark"]) .settings-input:focus { border-color: #3d939e; box-shadow: 0 0 0 2px rgba(61,148,158,0.25) }
+  html:where([data-theme="dark"]) .settings-input-date { background: linear-gradient(170deg, #0d2833 0%, #0a1f27 100%); border: 1px solid rgba(80,151,160,0.45); border-bottom: 2px solid rgba(64,131,140,0.5); color: #c5e3e6; color-scheme: dark; box-shadow: inset 0 2px 5px rgba(0,0,0,0.182), 0 1px 0 rgba(255,255,255,0.08) }
+  html:where([data-theme="dark"]) .settings-input-date:focus { border-color: #3d939e; box-shadow: 0 0 0 2px rgba(61,148,158,0.25) }
+  html:where([data-theme="dark"]) .hm-input { background: linear-gradient(170deg, #0d2833 0%, #0a1f27 100%); border: 1px solid rgba(80,151,160,0.45); border-bottom: 2px solid rgba(64,131,140,0.5); color: #c5e3e6; box-shadow: inset 0 2px 5px rgba(0,0,0,0.182), 0 1px 0 rgba(255,255,255,0.08) }
+  html:where([data-theme="dark"]) .hm-input:focus { border-color: #3d939e; box-shadow: 0 0 0 2px rgba(61,148,158,0.25) }
+  html:where([data-theme="dark"]) .hm-unit { color: #8cc7ce }
+  html:where([data-theme="dark"]) .unit-label { color: #8cc7ce }
+  html:where([data-theme="dark"]) .toggle-slider { background: rgba(9,27,35,0.35); border: 1px solid rgba(100,171,180,0.3) }
+  html:where([data-theme="dark"]) .toggle-slider:before { background: linear-gradient(170deg, #103341 0%, #0d2935 100%); box-shadow: 0 2px 6px rgba(0,0,0,0.392), 0 1px 2px rgba(0,0,0,0.21) }
+  html:where([data-theme="dark"]) .toggle-wrap input:checked + .toggle-slider { background: #35747b; border-color: #3d939e }
+  html:where([data-theme="dark"]) .save-btn { background: linear-gradient(170deg, #408991 0%, #35747b 60%, #29646b 100%); color: #ffffff; border: 1px solid #348c98; border-bottom: 4px solid #318f9b; box-shadow: 0 4px 0 rgba(0,0,0,0.6), 0 6px 14px rgba(40,112,120,0.3), inset 0 1px 0 rgba(255,255,255,0.025); text-shadow: 0 1px 2px rgba(0,0,0,0.28) }
+  html:where([data-theme="dark"]) .save-btn:active { box-shadow: inset 0 2px 6px rgba(0,0,0,0.252), 0 1px 0 rgba(0,0,0,0.6) }
+  html:where([data-theme="dark"]) .apply-btn { background: linear-gradient(170deg, #0e2c38 0%, #0a1f27 60%, #091b23 100%); color: #e999b9; border: 1px solid #396b76; border-bottom: 4px solid #3e7580; box-shadow: 0 4px 0 rgba(0,0,0,0.6), 0 6px 14px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06) }
+  html:where([data-theme="dark"]) .apply-btn:active { box-shadow: inset 0 2px 6px rgba(0,0,0,0.168), 0 1px 0 rgba(0,0,0,0.6) }
+  html:where([data-theme="dark"]) .save-msg { color: #ace1e7 }
+  html:where([data-theme="dark"]) .today-dia-display { color: #98cdd3; background: rgba(53,116,123,0.08); border: 1px solid rgba(61,147,158,0.2) }
+  html:where([data-theme="dark"]) .today-dia-display strong { color: #ace1e7 }
+  html:where([data-theme="dark"]) .app-version-footer { color: #aaaaaa }
+  html:where([data-theme="dark"]) .numpad-box { background: linear-gradient(170deg, #0f2f3b 0%, #0d2934 100%); box-shadow: 0 10px 40px rgba(0,0,0,0.308), inset 0 1px 0 rgba(255,255,255,0.09); border: 1px solid rgba(102,102,102,0.08) }
+  html:where([data-theme="dark"]) .numpad-title { color: #cfdadc }
+  html:where([data-theme="dark"]) .numpad-seg { background: #103341; border: 2px solid #34636c; box-shadow: inset 0 2px 4px rgba(0,0,0,0.084) }
+  html:where([data-theme="dark"]) .numpad-seg.active { background: #2d2258; border-color: #46358d; box-shadow: inset 0 2px 6px rgba(0,0,0,0.21) }
+  html:where([data-theme="dark"]) .numpad-seg-val { color: #d9dfe9 }
+  html:where([data-theme="dark"]) .numpad-seg-lbl { color: #a8bbbf }
+  html:where([data-theme="dark"]) .numpad-seg.active .numpad-seg-val { color: #a39cd2 }
+  html:where([data-theme="dark"]) .numpad-seg.active .numpad-seg-lbl { color: #9287ce }
+  html:where([data-theme="dark"]) .numpad-colon { color: #aaaaaa }
+  html:where([data-theme="dark"]) .nk { background: linear-gradient(170deg, #103341 0%, #0b242e 100%); border: 1px solid #376872; border-bottom: 3px solid #3c727d; color: #d9dfe9; box-shadow: 0 2px 4px rgba(0,0,0,0.14) }
+  html:where([data-theme="dark"]) .nk:active { background: linear-gradient(170deg, #0a1f27 0%, #091b23 100%); border-bottom: 1px solid #3c727d; box-shadow: inset 0 2px 4px rgba(0,0,0,0.168) }
+  html:where([data-theme="dark"]) .nk-clear { background: linear-gradient(170deg, #631d1d 0%, #5f1c1c 100%); border-color: #913030; border-bottom-color: #913030 }
+  html:where([data-theme="dark"]) .nk-clear:active { background: linear-gradient(170deg, #5f1c1c 0%, #571919 100%) }
+  html:where([data-theme="dark"]) .nk-del { background: linear-gradient(170deg, #631d1d 0%, #5f1c1c 100%); border-color: #913030; border-bottom-color: #913030 }
+  html:where([data-theme="dark"]) .nk-del:active { background: linear-gradient(170deg, #5f1c1c 0%, #571919 100%) }
+  html:where([data-theme="dark"]) .nk-cancel { background: linear-gradient(170deg, #0e2d39 0%, #0b222b 100%); border: 1px solid #376872; border-bottom: 3px solid #3c727d; color: #c5d2d4; box-shadow: 0 2px 4px rgba(0,0,0,0.112) }
+  html:where([data-theme="dark"]) .nk-cancel:active { box-shadow: inset 0 2px 4px rgba(0,0,0,0.14) }
+  html:where([data-theme="dark"]) .nk-ok { background: linear-gradient(170deg, #1a163b 0%, #4f44ba 100%); border-bottom: 3px solid #2f22aa; color: #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.49) }
+  html:where([data-theme="dark"]) .nk-ok:active { box-shadow: inset 0 2px 4px rgba(0,0,0,0.28) }
+  /* ダーク: テンキーの選択中(時/分)をライトアップ＋文字白 */
+  html:where([data-theme="dark"]) .numpad-seg.active { background: linear-gradient(170deg, #4a3fb0 0%, #6a5ee6 100%); border-color: #8c80ff; box-shadow: 0 0 14px rgba(120,105,255,0.65), inset 0 0 10px rgba(170,155,255,0.3) }
+  html:where([data-theme="dark"]) .numpad-seg.active .numpad-seg-val, html:where([data-theme="dark"]) .numpad-seg.active .numpad-seg-lbl { color: #ffffff }
+  html:where([data-theme="dark"]) .pw-numpad-box { background: linear-gradient(170deg, #0f2f3b 0%, #0d2934 100%); box-shadow: 0 12px 40px rgba(0,0,0,0.392), inset 0 1px 0 rgba(255,255,255,0.09); border: 1px solid rgba(102,102,102,0.08) }
+  html:where([data-theme="dark"]) .pw-numpad-title { color: #d9e1e3 }
+  html:where([data-theme="dark"]) .pw-numpad-sub { color: #9eb3b7 }
+  html:where([data-theme="dark"]) .pw-dot { background: #091d24; border: 2px solid #396d77 }
+  html:where([data-theme="dark"]) .pw-dot.filled { background: #35747b; border-color: #378a95 }
+  html:where([data-theme="dark"]) .pw-dot.error { background: #3f1212 }
+  html:where([data-theme="dark"]) .master-edit-toggle-label { color: #b9dde1 }
+  html:where([data-theme="dark"]) .master-edit-toggle-sub { color: #8cc7ce }
+  html:where([data-theme="dark"]) .master-edit-body { border-top: 1px solid rgba(100,171,180,0.2) }
+  html:where([data-theme="dark"]) .master-sel-label { color: #a4d3d8 }
+  html:where([data-theme="dark"]) .master-dia-btn { color: #c5e3e6; background: linear-gradient(170deg, #0d2833 0%, #091d24 100%); border: 1px solid rgba(61,133,143,0.45); border-bottom: 3px solid rgba(54,138,150,0.5); box-shadow: 0 2px 0 rgba(0,0,0,0.308), inset 0 1px 0 rgba(255,255,255,0.075) }
+  html:where([data-theme="dark"]) .master-dia-btn:active { box-shadow: inset 0 2px 4px rgba(0,0,0,0.168) }
+  html:where([data-theme="dark"]) .master-dow-btn { border: 1px solid rgba(100,171,180,0.35); border-bottom: 3px solid rgba(80,142,150,0.4); background: linear-gradient(170deg,#0f2f3c 0%,#0d2833 100%); color: #b9dde1; box-shadow: 0 2px 0 rgba(60,123,130,0.18), inset 0 1px 0 rgba(255,255,255,0.08) }
+  html:where([data-theme="dark"]) .master-dow-btn.active { background: linear-gradient(170deg,#408991 0%,#35747b 100%); color: #ffffff; border-color: #348c98; border-bottom-color: #318f9b; box-shadow: 0 2px 0 rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.025) }
+  html:where([data-theme="dark"]) .master-field-grid { background: rgba(16,51,65,0.7); border: 1px solid rgba(100,171,180,0.25) }
+  html:where([data-theme="dark"]) .master-field-half-label { color: #a2d9df; border-bottom: 1px solid rgba(100,171,180,0.2) }
+  html:where([data-theme="dark"]) .master-field-row { border-bottom: 1px solid rgba(100,171,180,0.12) }
+  html:where([data-theme="dark"]) .master-field-lbl { color: #a4d3d8 }
+  html:where([data-theme="dark"]) .master-field-val { color: #c5e3e6; background: linear-gradient(170deg,#0e2b37 0%,#0a212a 100%); box-shadow: 0 2px 0 rgba(0,0,0,0.224), inset 0 1px 0 rgba(255,255,255,0.08) }
+  html:where([data-theme="dark"]) .master-field-val:active { box-shadow: inset 0 2px 4px rgba(0,0,0,0.168) }
+  html:where([data-theme="dark"]) .master-field-val.rosen-input { background: linear-gradient(170deg,#1d4263 0%,#1c3d5f 100%); color: #b2caeb; box-shadow: 0 2px 0 rgba(0,0,0,0.224), inset 0 1px 0 rgba(255,255,255,0.08) }
+  html:where([data-theme="dark"]) .master-no-data { color: #90b4b8 }
+  html:where([data-theme="dark"]) .master-rosen-input { color: #b2caeb; background: linear-gradient(170deg,#1d4263 0%,#1c3d5f 100%); box-shadow: 0 2px 0 rgba(0,0,0,0.224), inset 0 1px 0 rgba(255,255,255,0.08) }
+  html:where([data-theme="dark"]) .master-rosen-input:focus { border-color: #3d939e; box-shadow: 0 0 0 2px rgba(61,148,158,0.25) }
+  html:where([data-theme="dark"]) .master-time-numpad-box { background: linear-gradient(170deg,#0f2f3b 0%,#0d2934 100%); box-shadow: 0 10px 40px rgba(0,0,0,0.308), inset 0 1px 0 rgba(255,255,255,0.09); border: 1px solid rgba(102,102,102,0.08) }
+  html:where([data-theme="dark"]) .master-time-numpad-title { color: #cfdadc }
+  html:where([data-theme="dark"]) .master-time-numpad-field { color: #a2d9df }
+  html:where([data-theme="dark"]) .master-shift-type-row { border-bottom: 1px solid rgba(100,171,180,0.18) }
+  html:where([data-theme="dark"]) .master-shift-type-label { color: #a4d3d8 }
+  html:where([data-theme="dark"]) .master-shift-type-badge { background: #0d2833; color: #b5e2e7; border: 1px solid rgba(61,133,143,0.3) }
+  html:where([data-theme="dark"]) .master-shift-type-badge.middle { background: #0d2934; color: #f0d5b9 }
+  html:where([data-theme="dark"]) .master-shift-type-sw { color: #8cc7ce }
+  html:where([data-theme="dark"]) .master-teire-row { border-bottom: 1px solid rgba(100,171,180,0.18) }
+  html:where([data-theme="dark"]) .master-init-btn { background: linear-gradient(170deg, #1d1d63 0%, #202059 100%); color: #b3b3da; border: 1px solid #37378b; border-bottom: 3px solid #404082; box-shadow: 0 3px 0 rgba(0,0,0,0.6), 0 5px 12px rgba(0,0,0,0.14), inset 0 1px 0 rgba(255,255,255,0.08) }
+  html:where([data-theme="dark"]) .master-init-btn:active { box-shadow: inset 0 2px 6px rgba(0,0,0,0.168), 0 1px 0 rgba(0,0,0,0.6) }
+  html:where([data-theme="dark"]) .master-reset-all-btn { background: linear-gradient(170deg, #631d1d 0%, #5f1c1c 100%); color: #e0a099; border: 1px solid #913030; border-bottom: 3px solid #913030; box-shadow: 0 3px 0 rgba(0,0,0,0.6), 0 5px 12px rgba(0,0,0,0.168), inset 0 1px 0 rgba(255,255,255,0.08) }
+  html:where([data-theme="dark"]) .master-reset-all-btn:active { box-shadow: inset 0 2px 6px rgba(0,0,0,0.168), 0 1px 0 rgba(0,0,0,0.6) }
+  html:where([data-theme="dark"]) .master-reset-confirm-box { background: #103341; box-shadow: 0 8px 40px rgba(0,0,0,0.35) }
+  html:where([data-theme="dark"]) .master-reset-confirm-title { color: #e0a099 }
+  html:where([data-theme="dark"]) .master-reset-confirm-sub { color: #a8bbbf }
+  html:where([data-theme="dark"]) .master-reset-confirm-items { color: #a2d9df; background: rgba(53,116,123,0.08); border: 1px solid rgba(61,147,158,0.2) }
+  html:where([data-theme="dark"]) .master-reset-confirm-cancel { background: #0e2d39; border: 1px solid #376872; border-bottom: 3px solid #3c727d; color: #c5d2d4; box-shadow: 0 2px 4px rgba(0,0,0,0.112) }
+  html:where([data-theme="dark"]) .master-reset-confirm-delete { background: linear-gradient(170deg, #3f1712 0%, #b93f32 100%); border-bottom: 3px solid #a63126; color: #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.49) }
+  html:where([data-theme="dark"]) .master-confirm-box { background: #103341; box-shadow: 0 8px 40px rgba(0,0,0,0.308) }
+  html:where([data-theme="dark"]) .master-confirm-title { color: #c5e3e6 }
+  html:where([data-theme="dark"]) .master-confirm-sub { color: #8cc7ce }
+  html:where([data-theme="dark"]) .master-confirm-cancel { background: #0e2d39; border: 1px solid #376872; border-bottom: 3px solid #3c727d; color: #c5d2d4; box-shadow: 0 2px 4px rgba(0,0,0,0.112) }
+  html:where([data-theme="dark"]) .master-confirm-ok { background: linear-gradient(170deg,#408991 0%,#35747b 60%,#29646b 100%); border: 1px solid #348c98; border-bottom: 3px solid #318f9b; color: #ffffff; box-shadow: 0 2px 6px rgba(40,112,120,0.3) }
+  html:where([data-theme="dark"]) .rinji-badge { background: #3f1212; color: #ffffff }
+  html:where([data-theme="dark"]) .rinji-series-btn { background: linear-gradient(170deg,#408991 0%,#35747b 60%,#29646b 100%); border: 1px solid #348c98; border-bottom: 3px solid #318f9b; color: #ffffff; box-shadow: 0 2px 6px rgba(40,112,120,0.3) }
+  html:where([data-theme="dark"]) .shukkin-numpad-box { background: linear-gradient(170deg, #0f2f3b 0%, #0d2934 100%); box-shadow: 0 10px 40px rgba(0,0,0,0.308), inset 0 1px 0 rgba(255,255,255,0.09); border: 1px solid rgba(102,102,102,0.08) }
+  html:where([data-theme="dark"]) .shukkin-numpad-title { color: #cfdadc }
+  html:where([data-theme="dark"]) .shukkin-numpad-date { color: #a8bbbf }
+  html:where([data-theme="dark"]) .shukkin-numpad-reset { color: #b2c3c6 }
+  html:where([data-theme="dark"]) .hdr-btn-save { background: linear-gradient(170deg, #0e2c38 0%, #0a1f27 60%, #091b23 100%); color: #e999b9; border: 1px solid #396b76; box-shadow: 0 4px 0 rgba(0,0,0,0.6), 0 6px 10px rgba(0,0,0,0.35) }
+  html:where([data-theme="dark"]) .hdr-btn-save svg { stroke: #e999b9 }
+  html:where([data-theme="dark"]) .hdr-btn-save:active { box-shadow: 0 1px 0 rgba(0,0,0,0.6), inset 0 2px 4px rgba(0,0,0,0.168) }
+  html:where([data-theme="dark"]) .hdr-btn-load { background: linear-gradient(170deg, #0e2c38 0%, #0a1f27 60%, #091b23 100%); color: #b7e7f0; border: 1px solid #396b76; box-shadow: 0 4px 0 rgba(0,0,0,0.6), 0 6px 10px rgba(0,0,0,0.35) }
+  html:where([data-theme="dark"]) .hdr-btn-load svg { stroke: #b7e7f0 }
+  html:where([data-theme="dark"]) .hdr-btn-load:active { box-shadow: 0 1px 0 rgba(0,0,0,0.6), inset 0 2px 4px rgba(0,0,0,0.168) }
+  html:where([data-theme="dark"]) .hdr-btn-print { background: linear-gradient(170deg, #0e2c38 0%, #0a1f27 60%, #091b23 100%); color: #bbe2e6; border: 1px solid #396b76; box-shadow: 0 4px 0 rgba(0,0,0,0.6), 0 6px 10px rgba(0,0,0,0.35) }
+  html:where([data-theme="dark"]) .hdr-btn-print svg { stroke: #bbe2e6 }
+  html:where([data-theme="dark"]) .hdr-btn-print:active { box-shadow: 0 1px 0 rgba(0,0,0,0.6), inset 0 2px 4px rgba(0,0,0,0.168) }
+  html:where([data-theme="dark"]) .hdr-btn-xlsx { background: linear-gradient(170deg, #0e2c38 0%, #0a1f27 60%, #091b23 100%); color: #c1abd8; border: 1px solid #396b76; box-shadow: 0 4px 0 rgba(0,0,0,0.6), 0 6px 10px rgba(0,0,0,0.35) }
+  html:where([data-theme="dark"]) .hdr-btn-xlsx svg { stroke: #c1abd8 }
+  html:where([data-theme="dark"]) .hdr-btn-xlsx:active { box-shadow: 0 1px 0 rgba(0,0,0,0.6), inset 0 2px 4px rgba(0,0,0,0.168) }
+  html:where([data-theme="dark"]) .alert-box { background: #103341; box-shadow: 0 8px 40px rgba(0,0,0,0.308) }
+  html:where([data-theme="dark"]) .alert-title { color: #e0a099 }
+  html:where([data-theme="dark"]) .alert-ok { background: #35747b; color: #ffffff }
+  html:where([data-theme="dark"]) .alert-ok:active { background: #275c62 }
+  html:where([data-theme="dark"]) .ich-card { border: 1px solid rgba(100,171,180,0.28); border-bottom: 3px solid rgba(80,142,150,0.35); background: linear-gradient(170deg, #0f303d 0%, rgba(14,45,57,0.97) 100%); box-shadow: 0 4px 0 rgba(90,144,150,0.18), 0 6px 14px rgba(60,114,120,0.09), inset 0 1px 0 rgba(255,255,255,0.085) }
+  html:where([data-theme="dark"]) .ich-card.ich-card-today { border-color: rgba(60,144,155,0.5); border-bottom-color: rgba(48,143,156,0.5); box-shadow: 0 5px 0 rgba(40,121,130,0.25), 0 8px 18px rgba(60,145,155,0.14), inset 0 1px 0 rgba(255,255,255,0.09) }
+  html:where([data-theme="dark"]) .ich-card-num { background: linear-gradient(170deg, #0d2833 0%, #091d24 100%); border: 1px solid rgba(61,133,143,0.3); box-shadow: 0 2px 0 rgba(0,0,0,0.252), inset 0 1px 0 rgba(255,255,255,0.08); color: #c5e3e6 }
+  html:where([data-theme="dark"]) .ich-card-today .ich-card-num { background: linear-gradient(170deg, #e9be0c 0%, #dca30c 100%); border-color: rgba(204,147,0,0.35); color: #ffffff }
+  html:where([data-theme="dark"]) .ich-card-num-sub { color: #a4d3d8 }
+  html:where([data-theme="dark"]) .ich-card-today-badge { background: #35747b; color: #ffffff }
+  html:where([data-theme="dark"]) .ich-card-preview { color: #98cdd3 }
+  html:where([data-theme="dark"]) .ich-card-preview .pv-time { color: #b9dde1 }
+  html:where([data-theme="dark"]) .ich-card-preview .pv-kyukyu { color: #e18080 }
+  html:where([data-theme="dark"]) .ich-card-preview .pv-yobi { color: #b5e2e7 }
+  html:where([data-theme="dark"]) .ich-card-chevron { color: #90b4b8 }
+  html:where([data-theme="dark"]) .ich-card-body-inner { border-top: 1px solid rgba(100,171,180,0.18) }
+  html:where([data-theme="dark"]) .ich-dow-block { border: 1px solid rgba(70,180,190,0.6) }
+  html:where([data-theme="dark"]) .ich-dow-block.doy { border-color: rgba(80,140,230,0.65) }
+  html:where([data-theme="dark"]) .ich-dow-block.nch { border-color: rgba(220,100,100,0.65) }
+  html:where([data-theme="dark"]) .ich-dow-block.next-hei { border: 2px solid rgba(43,147,161,0.7); box-shadow: 0 0 0 1px rgba(40,139,150,0.18) inset }
+  html:where([data-theme="dark"]) .ich-dow-block.next-doy { border: 2px solid rgba(60,110,210,0.7); box-shadow: 0 0 0 1px rgba(0,0,0,0.252) inset }
+  html:where([data-theme="dark"]) .ich-dow-block.next-nch { border: 2px solid rgba(200,50,50,0.7); box-shadow: 0 0 0 1px rgba(0,0,0,0.252) inset }
+  html:where([data-theme="dark"]) .ich-dow-header { background: rgba(67,170,180,0.22) }
+  html:where([data-theme="dark"]) .ich-dow-block.doy .ich-dow-header { background: rgba(60,110,200,0.25); color: #a3c3ea }
+  html:where([data-theme="dark"]) .ich-dow-block.nch .ich-dow-header { background: rgba(200,80,80,0.28); color: #dc9393 }
+  html:where([data-theme="dark"]) .ich-dow-header-label { color: #bbe2e6 }
+  html:where([data-theme="dark"]) .ich-dow-block.doy .ich-dow-header-label { color: #a3c3ea }
+  html:where([data-theme="dark"]) .ich-dow-block.nch .ich-dow-header-label { color: #dc9393 }
+  html:where([data-theme="dark"]) .ich-dow-today-mark { background: #35747b; color: #ffffff }
+  html:where([data-theme="dark"]) .ich-dow-block.doy .ich-dow-today-mark { background: #215da3 }
+  html:where([data-theme="dark"]) .ich-dow-block.nch .ich-dow-today-mark { background: #c43b3b }
+  html:where([data-theme="dark"]) .ich-dow-kyukyu { color: #e18080 }
+  html:where([data-theme="dark"]) .ich-dow-yobi { color: #b9dde1 }
+  html:where([data-theme="dark"]) .ich-time-grid { background: rgba(77,140,147,0.12) }
+  html:where([data-theme="dark"]) .ich-time-cell { background: rgba(15,46,59,0.98) }
+  html:where([data-theme="dark"]) .ich-time-cell-lbl { color: #90adb0 }
+  html:where([data-theme="dark"]) .ich-time-cell-val { color: #cbe6e9 }
+  html:where([data-theme="dark"]) .ich-rosen-row { color: #aad6db }
+  html:where([data-theme="dark"]) .ich-time-rows { background: rgba(77,140,147,0.12) }
+  html:where([data-theme="dark"]) .ich-rosen-row3 { background: rgba(15,46,59,0.98); color: #bbe2e6 }
+  html:where([data-theme="dark"]) .ich-middle-sep { color: #a4d3d8 }
+  html:where([data-theme="dark"]) .cal-nav-btn { background:#0d2935; color:#bccacd }
+  html:where([data-theme="dark"]) .cal-nav-btn:active { background:#0a1f27 }
+  html:where([data-theme="dark"]) .cal-today-btn { color:#bbe2e6; background:linear-gradient(170deg, #103341 0%, #0f303d 60%, #0d2935 100%); border:1px solid #34636c; box-shadow:0 4px 0 rgba(0,0,0,0.6), 0 6px 10px rgba(0,0,0,0.252) }
+  html:where([data-theme="dark"]) .cal-today-btn:active { box-shadow:0 1px 0 rgba(0,0,0,0.6), inset 0 2px 4px rgba(0,0,0,0.168) }
+  html:where([data-theme="dark"]) .cal-dow-label { color:#a8bbbf }
+  html:where([data-theme="dark"]) .cal-dow-label.doy { color:#a3c3ea }
+  html:where([data-theme="dark"]) .cal-dow-label.nch { color:#dc9393 }
+  html:where([data-theme="dark"]) .cal-cell { background:#103341; border:1px solid rgba(100,171,180,0.28); border-bottom:3px solid rgba(70,127,135,0.42) }
+  html:where([data-theme="dark"]) .cal-cell.cal-cell-pressed { box-shadow: inset 0 3px 6px rgba(0,0,0,0.448), inset 0 1px 3px rgba(0,0,0,0.224) }
+  html:where([data-theme="dark"]) .cal-cell.doy { background:#1b3f5d }
+  html:where([data-theme="dark"]) .cal-cell.nch { background:#5e1b1b }
+  html:where([data-theme="dark"]) .cal-cell-today { border-color:#6a3091; border-bottom-color:#6a3091; box-shadow:inset 0 0 0 1.5px rgba(0,0,0,0.6) }
+  html:where([data-theme="dark"]) .cal-cell-date { color:#bccacd }
+  html:where([data-theme="dark"]) .cal-cell-dia { color:#b5e2e7 }
+  html:where([data-theme="dark"]) .cal-cell-time { color:#c5d2d4 }
+  html:where([data-theme="dark"]) .cal-cell-time-row { color:#c5d2d4 }
+  html:where([data-theme="dark"]) .cal-cell-time-sep { color:#aaaaaa }
+  html:where([data-theme="dark"]) .cal-tag-kyukyu { color:#dc9393 }
+  html:where([data-theme="dark"]) .cal-tag-yobi { color:#b5e2e7 }
+  html:where([data-theme="dark"]) .cal-tag-rinji { color:#d7a8a8 }
+  html:where([data-theme="dark"]) .cal-day-card-box { background:#103341; box-shadow:0 10px 40px rgba(0,0,0,0.35) }
+  html:where([data-theme="dark"]) .cal-day-card-nav-btn:not(:where(#memo-box *, #unkou-box *)) { color:#b7e7f0; background: linear-gradient(170deg, #0e2c38 0%, #0a1f27 60%, #091b23 100%); border: 1px solid #396b76; box-shadow: 0 4px 0 rgba(0,0,0,0.6), 0 6px 10px rgba(0,0,0,0.35) }
+  html:where([data-theme="dark"]) .cal-day-card-nav-btn.back:not(:where(#memo-box *, #unkou-box *)) { color:#e999b9 }
+  html:where([data-theme="dark"]) .cal-day-card-nav-btn:active:not(:where(#memo-box *, #unkou-box *)) { box-shadow: 0 1px 0 rgba(0,0,0,0.6), inset 0 2px 4px rgba(0,0,0,0.168) }
+  html:where([data-theme="dark"]) .unkou-btn { color:#b7e7f0 }
+  html:where([data-theme="dark"]) .cal-day-card-close:not(:where(#memo-box *, #unkou-box *)) { background:#0d2833; color:#d9e1e3 }
+  html:where([data-theme="dark"]) .cal-day-card-close:active:not(:where(#memo-box *, #unkou-box *)) { background:#091d24 }
+  html:where([data-theme="dark"]) .cal-day-card-btnrow .btn-close:not(:where(#memo-box *, #unkou-box *)) { background:linear-gradient(170deg, #0e2d3a 0%, #091d25 100%); border:1px solid #386a74; border-bottom:3px solid #3d737e; box-shadow:0 2px 0 rgba(0,0,0,0.6), 0 3px 6px rgba(0,0,0,0.14), inset 0 1px 0 rgba(255,255,255,0.08) }
+  html:where([data-theme="dark"]) .cal-day-card-btnrow .btn-close:active:not(:where(#memo-box *, #unkou-box *)) { box-shadow:inset 0 2px 4px rgba(0,0,0,0.168), 0 1px 0 rgba(0,0,0,0.6) }
+  html:where([data-theme="dark"]) .cal-day-card-btnrow .memo-add:not(:where(#memo-box *, #unkou-box *)) { background:linear-gradient(170deg, #3f2412 0%, #da540c 100%); border-bottom:3px solid #cc4700; box-shadow:0 2px 0 rgba(0,0,0,0.6), 0 3px 6px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.045) }
+  html:where([data-theme="dark"]) .cal-day-card-btnrow .memo-add:active:not(:where(#memo-box *, #unkou-box *)) { box-shadow:inset 0 2px 4px rgba(0,0,0,0.28), 0 1px 0 rgba(0,0,0,0.6) }
+  html:where([data-theme="dark"]) .cal-day-card-btnrow .btn-memo:not(:where(#memo-box *, #unkou-box *)) { background:linear-gradient(170deg, #5b361a 0%, #533218 100%); color:#eaeff0; border:1px solid #915830; border-bottom:3px solid #915d30; box-shadow:0 2px 0 rgba(0,0,0,0.6), 0 3px 6px rgba(0,0,0,0.168), inset 0 1px 0 rgba(255,255,255,0.08) }
+  html:where([data-theme="dark"]) .cal-day-card-btnrow .btn-memo:active:not(:where(#memo-box *, #unkou-box *)) { box-shadow:inset 0 2px 4px rgba(0,0,0,0.168), 0 1px 0 rgba(0,0,0,0.6) }
+  html:where([data-theme="dark"]) #cal-day-card-box .shift-card { background: #0e2d3a; border: 1px solid rgba(90,143,150,0.45); border-bottom: 3px solid rgba(71,125,133,0.5); box-shadow: 0 4px 0 rgba(80,134,140,0.3), 0 8px 18px rgba(0,0,0,0.252), inset 0 1px 0 rgba(255,255,255,0.09) }
+  html:where([data-theme="dark"]) #pwa-install-bar { background:#173639; color:#ffffff; box-shadow:0 4px 20px rgba(0,0,0,0.42) }
+  html:where([data-theme="dark"]) #apply-float-btn { background: linear-gradient(170deg, #241c61 0%, #211b5c 60%, #1f1854 100%); color: #afa8df; border: 1.5px solid rgba(60,48,145,0.08); border-bottom: 4px solid #3c3091; text-shadow: 0 1px 2px rgba(0,0,0,0.252); box-shadow: 0 4px 0 rgba(0,0,0,0.6), 0 8px 24px rgba(0,0,0,0.49), 0 2px 8px rgba(0,0,0,0.21), inset 0 1px 0 rgba(255,255,255,0.025) }
+  html:where([data-theme="dark"]) #apply-float-btn:active { box-shadow: inset 0 2px 6px rgba(0,0,0,0.252), 0 1px 0 rgba(0,0,0,0.6) }
+  html:where([data-theme="dark"]) #apply-cancel-btn { background: linear-gradient(170deg, #103341 0%, #0d2935 100%); color: #c5e3e6; border: 1.5px solid rgba(102,102,102,0.08); border-bottom: 4px solid #34636c; box-shadow: 0 4px 0 rgba(0,0,0,0.6), 0 4px 12px rgba(0,0,0,0.112) }
+  html:where([data-theme="dark"]) #apply-cancel-btn:active { box-shadow: inset 0 2px 4px rgba(0,0,0,0.168), 0 1px 0 rgba(0,0,0,0.6) }
+  html:where([data-theme="dark"]) { background:#06141c; color-scheme: dark; }
+  html:where([data-theme="dark"]) body { background: linear-gradient(180deg,#0a2230 0%,#07161f 45%,#06141c 100%); color:#dcecee; }
+  html:where([data-theme="dark"]) .header, html:where([data-theme="dark"]) .tab-bar { background: rgba(8,28,38,0.96); border-color: rgba(90,200,220,0.28); }
+  html:where([data-theme="dark"]) .header-label, html:where([data-theme="dark"]) .header-date { color:#7fe9e4; }
+  html:where([data-theme="dark"]) .tab-btn { color: rgba(150,190,200,0.6); }
+  html:where([data-theme="dark"]) .tab-btn.active { color:#8ff0ff; }
+  html:where([data-theme="dark"]) .tab-btn.active .tab-label { border-bottom-color:#4fd8e8; }
+  html:where([data-theme="dark"]) .footer { background: rgba(8,28,38,0.96); color:#8fd8de; }
+  html:where([data-theme="dark"]) .hdr-btn { background:#12404e; color:#8ff0ff; }
+  html:where([data-theme="dark"]) .hdr-btn svg { stroke:#8ff0ff; }
+  html:where([data-theme="dark"]) .cal-month-label { color:#eafafc; }
+  html:where([data-theme="dark"]) .cal-nav-btn, html:where([data-theme="dark"]) .cal-today-btn { color:#8ff0ff; }
+  html:where([data-theme="dark"]) .cal-dow-label { color:#8fb3bd; }
+  html:where([data-theme="dark"]) .cal-dow-label.doy { color:#5b8def; }
+  html:where([data-theme="dark"]) .cal-dow-label.nch { color:#ff6b6b; }
+  html:where([data-theme="dark"]) .cal-cell { background: linear-gradient(170deg,#12323f,#0d2631); border-color: rgba(70,170,190,0.45); border-bottom-color: rgba(50,130,150,0.65); }
+  html:where([data-theme="dark"]) .cal-cell-empty { background: transparent; border: none; box-shadow: none; }
+  html:where([data-theme="dark"]) .cal-cell.doy { background: linear-gradient(170deg,#112d57,#0b1f40); border-color: rgba(74,130,224,0.6); border-bottom-color: rgba(60,105,190,0.8); }
+  html:where([data-theme="dark"]) .cal-cell.nch { background: linear-gradient(170deg,#352e38,#2b272f); border-color: rgba(210,95,115,0.7); border-bottom-color: rgba(185,70,95,0.85); }
+  html:where([data-theme="dark"]) .cal-cell-today { border-color:#cc80ff; border-bottom-color:#cc80ff; box-shadow: inset 0 0 0 1.5px #cc80ff; }
+  html:where([data-theme="dark"]) .cal-cell-date { color:#e6f4f4; }
+  html:where([data-theme="dark"]) .cal-cell-dia:not(.cal-ov) { color:#4fe6d6; }
+  html:where([data-theme="dark"]) .cal-cell-time:not(.cal-ov), html:where([data-theme="dark"]) .cal-cell-time-row { color:#d5e8ea; }
+  html:where([data-theme="dark"]) .cal-cell-time-sep { color:#7aa7ad; }
+  html:where([data-theme="dark"]) .cal-cell-type-badge { background: rgba(40,200,140,0.20) !important; color:#7dffc4 !important; }
+  html:where([data-theme="dark"]) .cal-cell .cal-tag-kyukyu { color:#cc3333 !important; }
+  html:where([data-theme="dark"]) .cal-cell.k-don .cal-tag-kyukyu { color:#cc3333 !important; }
+  html:where([data-theme="dark"]) .cal-tag-yobi { color:#6fe6a0; }
+  /* ダーク: 一覧表の土曜・日祝ヘッダー文字を白に統一 */
+  html:where([data-theme="dark"]) .ich-dow-block.doy .ich-dow-header, html:where([data-theme="dark"]) .ich-dow-block.nch .ich-dow-header,
+  html:where([data-theme="dark"]) .ich-dow-block.doy .ich-dow-header-label, html:where([data-theme="dark"]) .ich-dow-block.nch .ich-dow-header-label { color:#ffffff }
+  /* ダーク: ボタン・カードのバックライト風の光 */
+  html:where([data-theme="dark"]) .hdr-btn, html:where([data-theme="dark"]) .hdr-btn-save, html:where([data-theme="dark"]) .hdr-btn-load, html:where([data-theme="dark"]) .hdr-btn-print, html:where([data-theme="dark"]) .hdr-btn-xlsx, html:where([data-theme="dark"]) .hdr-btn-theme { box-shadow: 0 4px 0 rgba(0,0,0,0.6), 0 6px 10px rgba(0,0,0,0.35), 0 0 12px rgba(70,200,225,0.45), inset 0 0 10px rgba(70,200,225,0.18) }
+  html:where([data-theme="dark"]) .cal-nav-btn, html:where([data-theme="dark"]) .cal-today-btn { box-shadow: 0 4px 0 rgba(0,0,0,0.6), 0 6px 10px rgba(0,0,0,0.252), 0 0 12px rgba(70,200,225,0.45), inset 0 0 10px rgba(70,200,225,0.18) }
+  html:where([data-theme="dark"]) .cal-cell:not(.cal-cell-today):not(.cal-cell-empty):not(.cal-cell-pressed) { box-shadow: 0 0 10px rgba(70,200,225,0.4), inset 0 0 10px rgba(70,200,225,0.16) }
+  html:where([data-theme="dark"]) .cal-cell.doy:not(.cal-cell-today):not(.cal-cell-pressed) { box-shadow: 0 0 10px rgba(90,150,255,0.5), inset 0 0 10px rgba(90,150,255,0.2) }
+  html:where([data-theme="dark"]) .cal-cell.nch:not(.cal-cell-today):not(.cal-cell-pressed) { box-shadow: 0 0 10px rgba(235,90,110,0.5), inset 0 0 10px rgba(235,90,110,0.2) }
+  html:where([data-theme="dark"]) #memo-box, html:where([data-theme="dark"]) #unkou-box { color: #2d5a47; color-scheme: light }
+}
+</style>
 
 <div class="header">
   <div class="header-top">
@@ -1432,6 +1734,7 @@
       <div class="header-date" id="headerDate"></div>
     </div>
     <div style="display:flex;align-items:center;gap:6px;">
+      <button class="hdr-btn hdr-btn-theme" id="btn-theme" title="☀ ライト / 🌙 ダーク 切替" onclick="toggleTheme()">☀️</button>
       <button class="hdr-btn hdr-btn-save" id="btn-save" title="データを保存">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" style="pointer-events:none">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -2020,12 +2323,12 @@ function buildShiftCard(shifts, isKyukyu, isYobi, isRinji, specialLabel, prevSch
     const overrideMin = SHUKKIN_OVERRIDES[overrideKey];
     const isOverride = overrideMin !== undefined;
     const workStartMin  = isOverride ? overrideMin : timeToMin(sh.shukkinTime);
-    const workStartColor = isOverride ? '#b8355a' : '#ff6a00';
+    const workStartColor = isOverride ? 'var(--c-ws-ov,#b8355a)' : '#ff6a00';
     const shukkinOverrideFlag = isOverride ? ' ✎' : '';
     const taikinOverrideMin = TAIKIN_OVERRIDES[overrideKey];
     const isTaikinOverride = taikinOverrideMin !== undefined;
     const taikinTimeMin = isTaikinOverride ? taikinOverrideMin : timeToMin(sh.taikinTime);
-    const taikinColor = isTaikinOverride ? '#1a5fc0' : '#2979ff';
+    const taikinColor = isTaikinOverride ? 'var(--c-tk-ov,#1a5fc0)' : '#2979ff';
     const taikinOverrideFlag = isTaikinOverride ? ' ✎' : '';
     const okiboMin      = workStartMin !== null ? workStartMin - wake   : null;
     const shusshaMin    = workStartMin !== null ? workStartMin - leave  : null;
@@ -2071,17 +2374,17 @@ function buildShiftCard(shifts, isKyukyu, isYobi, isRinji, specialLabel, prevSch
       ${s.showOkibo ? `<div class="shift-row">
         <span class="shift-icon">⏰️</span>
         <span class="shift-label">起床</span>
-        <span class="shift-time" style="color:#1a1a1a">${cardTime(okiboMin)}</span>
+        <span class="shift-time" style="color:var(--c-shift-time,#1a1a1a)">${cardTime(okiboMin)}</span>
       </div>` : ''}
       ${s.showShukkin ? `<div class="shift-row">
         <span class="shift-icon car-icon">🚙</span>
         <span class="shift-label">出社（家を出る）</span>
-        <span class="shift-time" style="color:#1a1a1a">${cardTime(shusshaMin)}</span>
+        <span class="shift-time" style="color:var(--c-shift-time,#1a1a1a)">${cardTime(shusshaMin)}</span>
       </div>` : ''}
       ${s.showTochaku ? `<div class="shift-row">
         <span class="shift-icon building-icon">🏢</span>
         <span class="shift-label">到着（会社）</span>
-        <span class="shift-time" style="color:#1a1a1a">${cardTime(tochakuMin)}</span>
+        <span class="shift-time" style="color:var(--c-shift-time,#1a1a1a)">${cardTime(tochakuMin)}</span>
       </div>` : ''}
       ${s.showShukkinTime ? `<div class="shift-row">
         <span class="shift-icon">▶️</span>
@@ -2096,7 +2399,7 @@ function buildShiftCard(shifts, isKyukyu, isYobi, isRinji, specialLabel, prevSch
       ${s.showKikaku ? `<div class="shift-row">
         <span class="shift-icon">🏠</span>
         <span class="shift-label">帰宅（家に到着）</span>
-        <span class="shift-time" style="color:#1a1a1a">${cardTime(kikakuMin)}</span>
+        <span class="shift-time" style="color:var(--c-shift-time,#1a1a1a)">${cardTime(kikakuMin)}</span>
       </div>` : ''}
       ${sh.rosen !== undefined ? `<div class="rosen-row"><span class="rosen-icon">🚌</span><span class="rosen-label">路線:</span><span class="rosen-val">${sh.rosen || '—'}</span>${i === 0 ? _unkouBtn(dateKey) : ''}</div>` : ''}
     </div>`;
@@ -2195,7 +2498,7 @@ function _calBuildCellsHTML(monthDate) {
     const dow = date.getDay();
     const isToday = date.getTime() === today.getTime();
 
-    let bodyHtml, typeCls, tapAttr = '', dateBadge = '';
+    let bodyHtml, typeCls, tapAttr = '', dateBadge = '', hudCls = '';
     if (date.getTime() < baseDate.getTime()) {
       bodyHtml = '';
       typeCls = '';
@@ -2214,6 +2517,7 @@ function _calBuildCellsHTML(monthDate) {
         if (KYUKYU_NG_OVERRIDES[dateKey0]) {
           dateBadge = ` <span class="cal-cell-ng-icon">❌</span>`;
         }
+        hudCls = (sched.kyukyuLabel && sched.kyukyuLabel !== '公休') ? ' k-don' : ' k-kyu';
         bodyHtml = `<div class="cal-cell-dia${diaOv}">B${sched.dia}</div><div class="cal-cell-tag cal-tag-kyukyu">${sched.kyukyuLabel || '公休'}</div>`;
       } else if (sched.yobi) {
         bodyHtml = `<div class="cal-cell-dia${diaOv}">B${sched.dia}</div><div class="cal-cell-tag cal-tag-yobi">予備</div>`;
@@ -2229,6 +2533,7 @@ function _calBuildCellsHTML(monthDate) {
         let rinjiTimeHtml;
         if (sched.rinjiType === '中間' && sh2) {
           dateBadge = ` <span class="cal-cell-type-badge" style="background:#d4f0e3;color:#2d7a50">中間</span>`;
+          hudCls = ' k-grn';
           const skOv2 = SHUKKIN_OVERRIDES[ovKey2];
           const tkOv2 = TAIKIN_OVERRIDES[ovKey2];
           const t2  = skOv2 !== undefined ? minToTime(skOv2) : fmtTime(sh2.shukkinTime);
@@ -2253,6 +2558,7 @@ function _calBuildCellsHTML(monthDate) {
         const typeBadgeMap = { '中間': ['#d4f0e3','#2d7a50'], '手入': ['#ffe8c0','#8a5500'] };
         const tb = typeBadgeMap[sched.entryType];
         dateBadge = tb ? ` <span class="cal-cell-type-badge" style="background:${tb[0]};color:${tb[1]}">${sched.entryType}</span>` : '';
+        if (tb) hudCls = ' k-grn';
 
         let timeHtml;
         if ((sched.entryType === '中間' || sched.altLabel) && sh2) {
@@ -2269,7 +2575,7 @@ function _calBuildCellsHTML(monthDate) {
       }
     }
 
-    cells += `<div class="cal-cell ${typeCls}${isToday ? ' cal-cell-today' : ''}"${tapAttr}>
+    cells += `<div class="cal-cell ${typeCls}${isToday ? ' cal-cell-today' : ''}${hudCls}"${tapAttr}>
       <div class="cal-cell-date">${_memoCount(getDateKey(date)) ? `<span class="cal-memo-ul">${day}</span>` : day}${dateBadge}</div>
       ${bodyHtml}
     </div>`;
@@ -2319,7 +2625,7 @@ function renderCalendarTab() {
       .cal-cell.cal-cell-pressed { transform: translateY(4px) scale(0.97); box-shadow: inset 0 3px 6px rgba(50,90,70,0.32), inset 0 1px 3px rgba(0,0,0,0.16); border-bottom-width: 1px; transition: transform 0.05s ease, box-shadow 0.05s ease; }
       .cal-cell-empty { background:transparent; box-shadow:none; border:none; }
       .cal-cell.doy { background:#dcecfa; }
-      .cal-cell.nch { background:#fadede; }
+      .cal-cell.nch { background:#fff4f4; }
       .cal-cell-today { border-color:#cc80ff; border-bottom-color:#cc80ff; box-shadow:inset 0 0 0 1.5px #cc80ff; }
       .cal-cell-date { font-size:clamp(12px, 4vw, 16px); font-weight:700; color:#666; display:flex; align-items:center; justify-content:space-between; flex-wrap:nowrap; gap:2px; overflow:hidden; }
       .cal-cell-type-badge { font-size:clamp(7px, 2.2vw, 9px); font-weight:700; padding:clamp(0px,0.3vw,1px) clamp(2px,1vw,4px); border-radius:99px; white-space:nowrap; }
@@ -2884,11 +3190,11 @@ function openCalDayCard(dateKey, keepOrigin) {
   const parts = dateKey.split('-').map(Number);
   const date = new Date(parts[0], parts[1] - 1, parts[2]);
   const dow = ['日','月','火','水','木','金','土'][date.getDay()];
-  const dowColor = date.getDay() === 0 ? '#cc3333' : date.getDay() === 6 ? '#1a5caa' : '#666';
+  const dowColor = date.getDay() === 0 ? 'var(--c-dow-sun,#cc3333)' : date.getDay() === 6 ? 'var(--c-dow-sat,#1a5caa)' : 'var(--c-dow-wk,#666)';
   const sched = getSchedule(date);
   const isDiaOverride = DIA_OVERRIDES[dateKey] !== undefined;
   const origDia = getDiaForDate(date);
-  const diaLabel = isDiaOverride ? `<span style="color:#2d7a50">B${origDia}→</span>B${sched.dia}` : `B${sched.dia}`;
+  const diaLabel = isDiaOverride ? `<span style="color:var(--c-dia-from,#2d7a50)">B${origDia}→</span>B${sched.dia}` : `B${sched.dia}`;
 
   // ナビゲーションボタン：元の日（初回オープン日）なら「前日／翌日」、
   // 前日側へ移動していれば右詰めの「戻る」、翌日側へ移動していれば左詰めの「戻る」のみ表示。
@@ -3313,7 +3619,7 @@ function _memoConfirmOpen(item) {
   ov.classList.remove('hidden');
   ov.innerHTML = `<div class="master-confirm-box">
     <div class="master-confirm-title">この内容で${isEdit ? '更新' : '追加'}しますか？</div>
-    <div class="master-confirm-sub" style="font-size:13px;color:#555;text-align:left"><b>${_memoEsc(item.t)}</b><br>${p[1]}/${p[2]}　${item.ad ? '終日' : item.s + '〜' + item.e}　${cn}</div>
+    <div class="master-confirm-sub" style="font-size:13px;color:var(--c-cfm-sub,#555);text-align:left"><b>${_memoEsc(item.t)}</b><br>${p[1]}/${p[2]}　${item.ad ? '終日' : item.s + '〜' + item.e}　${cn}</div>
     <div class="master-confirm-btns"><button class="master-confirm-cancel" onclick="memoConfirmCancel()">キャンセル</button><button class="master-confirm-ok" onclick="memoConfirmOk()">OK</button></div>
   </div>`;
 }
@@ -3437,8 +3743,8 @@ function renderIchiran() {
   function typeBadgeHtml(type) {
     if (!type) return '';
     if (type === '公休' || type === '予備') return '';
-    const map = { '中間': ['#d4f0e3','#2d7a50'], '手入': ['#ffe8c0','#8a5500'] };
-    const [bg, col] = map[type] || ['#eee','#555'];
+    const map = { '中間': ['var(--c-mid-bg,#d4f0e3)','var(--c-mid-fg,#2d7a50)'], '手入': ['var(--c-te-bg,#ffe8c0)','var(--c-te-fg,#8a5500)'] };
+    const [bg, col] = map[type] || ['var(--c-oth-bg,#eee)','var(--c-oth-fg,#555)'];
     return `<span class="ich-card-type-badge" style="background:${bg};color:${col}">${type}</span>`;
   }
 
@@ -3582,9 +3888,9 @@ function renderIchiran() {
     const nchNextHighlight = nextDayType === '日祝';
 
     const bodyHtml = isKyukyu
-      ? `<div class="ich-card-body-inner"><div style="text-align:center;color:#e03a3a;font-weight:700;font-size:16px;padding:6px 0;letter-spacing:0.15em">公　　　休</div></div>`
+      ? `<div class="ich-card-body-inner"><div style="text-align:center;color:var(--c-kyu-ich,#e03a3a);font-weight:700;font-size:16px;padding:6px 0;letter-spacing:0.15em">公　　　休</div></div>`
       : (d.type === '予備')
-      ? `<div class="ich-card-body-inner"><div style="text-align:center;color:#3a6e50;font-weight:700;font-size:16px;padding:6px 0">予　　　備</div></div>`
+      ? `<div class="ich-card-body-inner"><div style="text-align:center;color:var(--c-yobi-ich,#3a6e50);font-weight:700;font-size:16px;padding:6px 0">予　　　備</div></div>`
       : `<div class="ich-card-body-inner">
           ${dowBlockHtml('平日', 'hei', d.hei, heiTodayDow, isMiddle || !!(d.hei && d.hei.alt), heiNextHighlight)}
           ${dowBlockHtml('土曜', 'doy', d.doy, doyTodayDow, false, doyNextHighlight)}
@@ -3754,15 +4060,15 @@ function renderSettings() {
             ${(()=>{
               const rules = s.specialDayRules || DEFAULT_SETTINGS.specialDayRules;
               return rules.map((r,i) => {
-                const doyBg  = r.dayType==='土曜' ? 'rgba(60,130,220,0.18)' : 'rgba(255,255,255,0.5)';
-                const nchBg  = r.dayType==='日祝' ? 'rgba(239,80,80,0.18)'   : 'rgba(255,255,255,0.5)';
-                const doyCol = r.dayType==='土曜' ? '#1a50aa' : '#aaa';
-                const nchCol = r.dayType==='日祝' ? '#cc2020' : '#aaa';
-                return `<div style="display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid rgba(100,180,140,0.15)">
-                  <select onchange="specialDayMonthChange(${i},this.value)" style="font-size:13px;font-weight:700;color:#2d5a47;background:linear-gradient(170deg,#e8f5ee,#d4ede0);border:1px solid rgba(80,160,120,0.45);border-bottom:2px solid rgba(60,130,95,0.5);border-radius:8px;padding:5px 4px;font-family:inherit">
+                const doyBg  = r.dayType==='土曜' ? 'rgba(60,130,220,0.18)' : 'var(--c-sd-off,rgba(255,255,255,0.5))';
+                const nchBg  = r.dayType==='日祝' ? 'rgba(239,80,80,0.18)'   : 'var(--c-sd-off,rgba(255,255,255,0.5))';
+                const doyCol = r.dayType==='土曜' ? 'var(--c-sd-doy,#1a50aa)' : '#aaa';
+                const nchCol = r.dayType==='日祝' ? 'var(--c-sd-nch,#cc2020)' : '#aaa';
+                return `<div style="display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid var(--c-sd-bd,rgba(100,180,140,0.15))">
+                  <select onchange="specialDayMonthChange(${i},this.value)" style="font-size:13px;font-weight:700;color:var(--c-sel-fg,#2d5a47);background:var(--c-sel-bg,linear-gradient(170deg,#e8f5ee,#d4ede0));border:1px solid var(--c-sel-bd,rgba(80,160,120,0.45));border-bottom:2px solid var(--c-sel-bd2,rgba(60,130,95,0.5));border-radius:8px;padding:5px 4px;font-family:inherit">
                     ${[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>`<option value="${m}" ${m===r.month?'selected':''}>${m}月</option>`).join('')}
                   </select>
-                  <select onchange="specialDayDayChange(${i},this.value)" style="font-size:13px;font-weight:700;color:#2d5a47;background:linear-gradient(170deg,#e8f5ee,#d4ede0);border:1px solid rgba(80,160,120,0.45);border-bottom:2px solid rgba(60,130,95,0.5);border-radius:8px;padding:5px 4px;font-family:inherit">
+                  <select onchange="specialDayDayChange(${i},this.value)" style="font-size:13px;font-weight:700;color:var(--c-sel-fg,#2d5a47);background:var(--c-sel-bg,linear-gradient(170deg,#e8f5ee,#d4ede0));border:1px solid var(--c-sel-bd,rgba(80,160,120,0.45));border-bottom:2px solid var(--c-sel-bd2,rgba(60,130,95,0.5));border-radius:8px;padding:5px 4px;font-family:inherit">
                     ${Array.from({length:31},(_,k)=>k+1).map(d=>`<option value="${d}" ${d===r.day?'selected':''}>${d}日</option>`).join('')}
                   </select>
                   <div style="display:flex;gap:4px;flex:1">
@@ -3774,8 +4080,8 @@ function renderSettings() {
               }).join('');
             })()}
           </div>
-          <button onclick="specialDayAdd()" style="width:100%;margin-top:8px;padding:9px;background:linear-gradient(170deg,#e8f5ee,#d4ede0);border:1px solid rgba(80,160,120,0.45);border-bottom:2px solid rgba(60,130,95,0.5);border-radius:10px;font-size:13px;font-weight:700;color:#2d6e50;cursor:pointer;font-family:inherit">＋ 追加</button>
-          <button onclick="specialDayReset()" style="width:100%;margin-top:6px;padding:7px;background:none;border:1px solid rgba(100,180,140,0.3);border-radius:10px;font-size:11px;color:#80aa92;cursor:pointer;font-family:inherit">🔁 初期値に戻す</button>
+          <button onclick="specialDayAdd()" style="width:100%;margin-top:8px;padding:9px;background:var(--c-sel-bg,linear-gradient(170deg,#e8f5ee,#d4ede0));border:1px solid var(--c-sel-bd,rgba(80,160,120,0.45));border-bottom:2px solid var(--c-sel-bd2,rgba(60,130,95,0.5));border-radius:10px;font-size:13px;font-weight:700;color:var(--c-add-fg,#2d6e50);cursor:pointer;font-family:inherit">＋ 追加</button>
+          <button onclick="specialDayReset()" style="width:100%;margin-top:6px;padding:7px;background:none;border:1px solid var(--c-rst-bd,rgba(100,180,140,0.3));border-radius:10px;font-size:11px;color:var(--c-rst-fg,#80aa92);cursor:pointer;font-family:inherit">🔁 初期値に戻す</button>
         </div>
       </div>
     </div>
@@ -5773,8 +6079,8 @@ setInterval(updateClock, 30000);
     <div class="master-confirm-title">臨時ダイヤの種別を選択</div>
     <div class="master-confirm-sub">ダイヤ 99 を設定します</div>
     <div class="master-confirm-btns">
-      <button class="master-confirm-ok" style="flex:1;background:linear-gradient(170deg,#4db880,#3d9e6e);border-color:#2a7a50;border-bottom-color:#1e6040" onclick="selectRinjiType('全日')">全日</button>
-      <button class="master-confirm-ok" style="flex:1;background:linear-gradient(170deg,#7c6fff,#5b4fcf);border-color:#4a3fb0;border-bottom-color:#3a2f90" onclick="selectRinjiType('中間')">中間</button>
+      <button class="master-confirm-ok" style="flex:1;background:var(--c-zen-bg,linear-gradient(170deg,#4db880,#3d9e6e));border-color:var(--c-zen-bd,#2a7a50);border-bottom-color:var(--c-zen-bd2,#1e6040)" onclick="selectRinjiType('全日')">全日</button>
+      <button class="master-confirm-ok" style="flex:1;background:var(--c-chu-bg,linear-gradient(170deg,#7c6fff,#5b4fcf));border-color:#4a3fb0;border-bottom-color:var(--c-chu-bd2,#3a2f90)" onclick="selectRinjiType('中間')">中間</button>
     </div>
     <div style="margin-top:10px">
       <button class="master-confirm-cancel" style="width:100%;font-size:12px" onclick="cancelRinjiType()">キャンセル</button>
@@ -5794,7 +6100,7 @@ setInterval(updateClock, 30000);
       <button class="rinji-series-btn" onclick="selectRinjiSeries('D')">D</button>
       <button class="rinji-series-btn" onclick="selectRinjiSeries('高速')">高速</button>
       <button class="rinji-series-btn" onclick="selectRinjiSeries('WS')">WS</button>
-      <button class="rinji-series-btn" style="background:linear-gradient(170deg,#e0645a,#b8433a);border-color:#9a342d;border-bottom-color:#7a2822;color:#fff" onclick="selectRinjiRinji()">臨時</button>
+      <button class="rinji-series-btn" style="background:var(--c-rj-bg,linear-gradient(170deg,#e0645a,#b8433a));border-color:var(--c-rj-bd,#9a342d);border-bottom-color:var(--c-rj-bd2,#7a2822);color:#fff" onclick="selectRinjiRinji()">臨時</button>
     </div>
     <div style="margin-top:10px">
       <button class="master-confirm-cancel" style="width:100%;font-size:12px" onclick="cancelRinjiSeries()">キャンセル</button>
@@ -5834,8 +6140,8 @@ setInterval(updateClock, 30000);
     <div class="master-confirm-title">この日の種別を選択</div>
     <div class="master-confirm-sub">ダイヤ番号は変更せず表示されます</div>
     <div class="master-confirm-btns">
-      <button class="master-confirm-ok" style="flex:1;background:linear-gradient(170deg,#ff5fc4,#ff21a8);border-color:#d4148a;border-bottom-color:#b30f74" onclick="selectSpecialDayType('年休')">年休</button>
-      <button class="master-confirm-ok" style="flex:1;background:linear-gradient(170deg,#ff5fc4,#ff21a8);border-color:#d4148a;border-bottom-color:#b30f74" onclick="selectSpecialDayType('指定公休')">指定公休</button>
+      <button class="master-confirm-ok" style="flex:1;background:var(--c-nk-bg,linear-gradient(170deg,#ff5fc4,#ff21a8));border-color:#d4148a;border-bottom-color:var(--c-nk-bd2,#b30f74)" onclick="selectSpecialDayType('年休')">年休</button>
+      <button class="master-confirm-ok" style="flex:1;background:var(--c-nk-bg,linear-gradient(170deg,#ff5fc4,#ff21a8));border-color:#d4148a;border-bottom-color:var(--c-nk-bd2,#b30f74)" onclick="selectSpecialDayType('指定公休')">指定公休</button>
     </div>
     <div style="margin-top:10px">
       <button class="master-confirm-cancel" style="width:100%;font-size:12px" onclick="cancelSpecialDayType()">キャンセル</button>
@@ -5849,7 +6155,7 @@ setInterval(updateClock, 30000);
     <div class="master-confirm-sub" id="alt-choice-sub"></div>
     <div class="master-confirm-btns">
       <button class="master-confirm-ok" id="alt-choice-with" style="flex:1" onclick="altChoose(false)"></button>
-      <button class="master-confirm-ok" id="alt-choice-none" style="flex:1;background:linear-gradient(170deg,#f3a257,#e8872f);border-color:#d97a22;border-bottom-color:#b9651a" onclick="altChoose(true)"></button>
+      <button class="master-confirm-ok" id="alt-choice-none" style="flex:1;background:var(--c-alt-bg,linear-gradient(170deg,#f3a257,#e8872f));border-color:#d97a22;border-bottom-color:#b9651a" onclick="altChoose(true)"></button>
     </div>
   </div>
 </div>
@@ -5964,13 +6270,13 @@ setInterval(updateClock, 30000);
 <!-- 保存確認モーダル -->
 <div id="save-modal" class="alert-overlay hidden">
   <div class="alert-box" style="width:280px">
-    <div style="font-size:16px;font-weight:700;color:#2d5a47;margin-bottom:12px">💾 データを保存</div>
-    <div style="font-size:13px;color:#555;line-height:1.7;margin-bottom:16px;text-align:left">
+    <div style="font-size:16px;font-weight:700;color:var(--c-modal-ttl,#2d5a47);margin-bottom:12px">💾 データを保存</div>
+    <div style="font-size:13px;color:var(--c-modal-txt,#555);line-height:1.7;margin-bottom:16px;text-align:left">
       <strong id="save-filename" style="word-break:break-all"></strong><br>
       「保存する」を押すと「ダウンロード」フォルダに保存されます。
     </div>
     <div style="display:flex;gap:8px">
-      <button class="alert-ok" style="background:#9aa5a0" onclick="closeSaveModal()">キャンセル</button>
+      <button class="alert-ok" style="background:var(--c-cancel-bg,#9aa5a0)" onclick="closeSaveModal()">キャンセル</button>
       <button class="alert-ok" onclick="doExport()">保存する</button>
     </div>
   </div>
@@ -5979,13 +6285,13 @@ setInterval(updateClock, 30000);
 <!-- 読込確認モーダル -->
 <div id="load-modal" class="alert-overlay hidden">
   <div class="alert-box" style="width:280px">
-    <div style="font-size:16px;font-weight:700;color:#2d5a47;margin-bottom:12px">📂 データを読込</div>
-    <div style="font-size:13px;color:#555;line-height:1.7;margin-bottom:16px;text-align:left">
+    <div style="font-size:16px;font-weight:700;color:var(--c-modal-ttl,#2d5a47);margin-bottom:12px">📂 データを読込</div>
+    <div style="font-size:13px;color:var(--c-modal-txt,#555);line-height:1.7;margin-bottom:16px;text-align:left">
       <strong id="load-filename" style="word-break:break-all"></strong><br>
       このファイルを読み込みます。今のデータは上書きされます。
     </div>
     <div style="display:flex;gap:8px">
-      <button class="alert-ok" style="background:#9aa5a0" onclick="closeLoadModal()">キャンセル</button>
+      <button class="alert-ok" style="background:var(--c-cancel-bg,#9aa5a0)" onclick="closeLoadModal()">キャンセル</button>
       <button class="alert-ok" onclick="confirmImport()">OK</button>
     </div>
   </div>
@@ -5996,7 +6302,7 @@ setInterval(updateClock, 30000);
   <div class="alert-box">
     <div class="alert-icon">⚠️</div>
     <div class="alert-title">記入時間が間違っています！</div>
-    <div style="font-size:12px;color:#888;margin-bottom:12px;text-align:center;line-height:1.7">起床 ＞ 出社 ＞ 到着 ＞ 0分<br>の順に設定してください</div>
+    <div style="font-size:12px;color:var(--c-hint,#888);margin-bottom:12px;text-align:center;line-height:1.7">起床 ＞ 出社 ＞ 到着 ＞ 0分<br>の順に設定してください</div>
     <button class="alert-ok" onclick="document.getElementById('time-error-overlay').classList.add('hidden')">OK</button>
   </div>
 </div>
@@ -6012,18 +6318,18 @@ setInterval(updateClock, 30000);
 <div id="xlsx-range-overlay" class="alert-overlay hidden">
   <div class="alert-box" style="width:280px">
     <div class="alert-icon">📊</div>
-    <div class="alert-title" id="xlsx-range-title" style="color:#2d6e30">期間を指定してエクセル出力</div>
-    <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:10px;font-size:13px;font-weight:700;color:#2d5a47">
-      <select id="xlsx-start-y" style="font-size:13px;font-weight:700;color:#2d5a47;background:linear-gradient(170deg,#e8f5ee,#d4ede0);border:1px solid rgba(80,160,120,0.45);border-bottom:2px solid rgba(60,130,95,0.5);border-radius:8px;padding:5px 4px;font-family:inherit"></select>年
-      <select id="xlsx-start-m" style="font-size:13px;font-weight:700;color:#2d5a47;background:linear-gradient(170deg,#e8f5ee,#d4ede0);border:1px solid rgba(80,160,120,0.45);border-bottom:2px solid rgba(60,130,95,0.5);border-radius:8px;padding:5px 4px;font-family:inherit"></select>月
+    <div class="alert-title" id="xlsx-range-title" style="color:var(--c-xl-ttl,#2d6e30)">期間を指定してエクセル出力</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:10px;font-size:13px;font-weight:700;color:var(--c-sel-fg,#2d5a47)">
+      <select id="xlsx-start-y" style="font-size:13px;font-weight:700;color:var(--c-sel-fg,#2d5a47);background:var(--c-sel-bg,linear-gradient(170deg,#e8f5ee,#d4ede0));border:1px solid var(--c-sel-bd,rgba(80,160,120,0.45));border-bottom:2px solid var(--c-sel-bd2,rgba(60,130,95,0.5));border-radius:8px;padding:5px 4px;font-family:inherit"></select>年
+      <select id="xlsx-start-m" style="font-size:13px;font-weight:700;color:var(--c-sel-fg,#2d5a47);background:var(--c-sel-bg,linear-gradient(170deg,#e8f5ee,#d4ede0));border:1px solid var(--c-sel-bd,rgba(80,160,120,0.45));border-bottom:2px solid var(--c-sel-bd2,rgba(60,130,95,0.5));border-radius:8px;padding:5px 4px;font-family:inherit"></select>月
     </div>
-    <div style="font-size:12px;color:#7a9a88;margin-bottom:6px">〜</div>
-    <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:20px;font-size:13px;font-weight:700;color:#2d5a47">
-      <select id="xlsx-end-y" style="font-size:13px;font-weight:700;color:#2d5a47;background:linear-gradient(170deg,#e8f5ee,#d4ede0);border:1px solid rgba(80,160,120,0.45);border-bottom:2px solid rgba(60,130,95,0.5);border-radius:8px;padding:5px 4px;font-family:inherit"></select>年
-      <select id="xlsx-end-m" style="font-size:13px;font-weight:700;color:#2d5a47;background:linear-gradient(170deg,#e8f5ee,#d4ede0);border:1px solid rgba(80,160,120,0.45);border-bottom:2px solid rgba(60,130,95,0.5);border-radius:8px;padding:5px 4px;font-family:inherit"></select>月
+    <div style="font-size:12px;color:var(--c-xl-tilde,#7a9a88);margin-bottom:6px">〜</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:20px;font-size:13px;font-weight:700;color:var(--c-sel-fg,#2d5a47)">
+      <select id="xlsx-end-y" style="font-size:13px;font-weight:700;color:var(--c-sel-fg,#2d5a47);background:var(--c-sel-bg,linear-gradient(170deg,#e8f5ee,#d4ede0));border:1px solid var(--c-sel-bd,rgba(80,160,120,0.45));border-bottom:2px solid var(--c-sel-bd2,rgba(60,130,95,0.5));border-radius:8px;padding:5px 4px;font-family:inherit"></select>年
+      <select id="xlsx-end-m" style="font-size:13px;font-weight:700;color:var(--c-sel-fg,#2d5a47);background:var(--c-sel-bg,linear-gradient(170deg,#e8f5ee,#d4ede0));border:1px solid var(--c-sel-bd,rgba(80,160,120,0.45));border-bottom:2px solid var(--c-sel-bd2,rgba(60,130,95,0.5));border-radius:8px;padding:5px 4px;font-family:inherit"></select>月
     </div>
     <div style="display:flex;gap:8px">
-      <button class="alert-ok" style="background:#9aa5a0" onclick="closeXlsxRangeModal()">キャンセル</button>
+      <button class="alert-ok" style="background:var(--c-cancel-bg,#9aa5a0)" onclick="closeXlsxRangeModal()">キャンセル</button>
       <button class="alert-ok" id="xlsx-range-ok" onclick="confirmXlsxExport()">出力する</button>
     </div>
   </div>
@@ -6164,7 +6470,7 @@ function installPWA() {
 <script>
 // ── PWA: Service Worker 登録 ──
 // ※バージョン日付は古い値を引き継がず、必ず編集する「当日」の日付に変更すること。日付が変わったら連番(NNN)は001にリセット。同日内の複数回編集は連番のみ加算。
-const APP_VERSION = '20261216-001';
+const APP_VERSION = '20261219-001';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js')
     .then(reg => {
