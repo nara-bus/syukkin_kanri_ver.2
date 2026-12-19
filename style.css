@@ -59,6 +59,7 @@
   html.is-zoomed #cal-panel-next { visibility: hidden; }           /* 拡大中は月スワイプ無効なので前後の月は描かない */
   html.is-zoomed .cal-cell { transition: none !important; }
   html.is-zoomed .cal-slider-track { will-change: auto; }          /* 拡大時のぼやけ・メモリ消費を避ける */
+  html.is-zoomed .cal-cell:not(.cal-cell-today) { box-shadow: none !important; } /* 拡大中はダークの光（ぼかし影）を止めて軽くする */
   .tab-bar {
     flex: 0 0 auto;
     display: flex;
