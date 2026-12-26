@@ -940,6 +940,7 @@ function renderCalendarTab() {
       #memo-confirm .master-confirm-ok, #memo-confirm .master-confirm-cancel { flex:0 0 auto; padding:9px 18px; font-size:14px; }
       .tt-ad-auto { border-left:none; cursor:default; }
       .tt-band.k-kyu, .tt-ad-auto.k-kyu, .wk-chip-auto.k-kyu { background:#e4573b; color:#fff; }
+      .tt-band.k-sp, .tt-ad-auto.k-sp, .wk-chip-auto.k-sp, .tt-band.k-nenkyu, .tt-ad-auto.k-nenkyu, .wk-chip-auto.k-nenkyu { background:#ef968c; color:#3a0d0d; }
       .cal-day-card-btnrow .memo-viewbtn { grid-column:1; justify-self:start; }
       #wk-wrap { display:flex; flex-direction:column; flex:1 1 auto; min-height:0; touch-action:pan-y; }
       .wk-row { display:grid; grid-template-columns:48px repeat(7, 1fr); flex:0 0 auto; }
