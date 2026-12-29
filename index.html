@@ -100,9 +100,9 @@
 <div class="footer">Bダイヤ 2026.10.1 ／ 57日サイクル（設定画面で基準日・ダイヤ番号を設定）</div>
 
 <div class="tab-bar">
-  <button class="tab-btn active" onclick="switchTab('calendar')"><span class="tab-label"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="tab-emo">🗓️ </span>予定</span></button>
-  <button class="tab-btn" onclick="switchTab('ichiran')"><span class="tab-label"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 9h4M9 13h7M9 17h7"/></svg><span class="tab-emo">📄 </span>一覧表</span></button>
-  <button class="tab-btn" onclick="switchTab('settings')"><span class="tab-label"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span class="tab-emo">⚙️ </span>設定</span></button>
+  <button class="tab-btn active" onclick="switchTab('calendar')"><span class="tab-label">🗓️ 予定</span></button>
+  <button class="tab-btn" onclick="switchTab('ichiran')"><span class="tab-label">📄 一覧表</span></button>
+  <button class="tab-btn" onclick="switchTab('settings')"><span class="tab-label">⚙️ 設定</span></button>
 </div>
 
 <script src="unkou.js"></script>
@@ -571,7 +571,7 @@ function installPWA() {
 <script>
 // ── PWA: Service Worker 登録 ──
 // ※バージョン日付は古い値を引き継がず、必ず編集する「当日」の日付に変更すること。日付が変わったら連番(NNN)は001にリセット。同日内の複数回編集は連番のみ加算。
-const APP_VERSION = '20261230-001';
+const APP_VERSION = '20261227-001';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js')
     .then(reg => {
